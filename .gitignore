@@ -24,3 +24,12 @@ mvp/tools/*.log
 
 # APK do app Android (build TWA) — binário gerado, não vai para o repositório público
 mvp/downloads/
+
+# Briefing de agente (Codex) — fica só na máquina, não no repositório público
+AGENTS.md
+jacoteca-codex.md
+# Relatórios/estado das ferramentas de capa (locais, gerados de novo a cada execução)
+mvp/tools/capas_reais.json
+mvp/tools/capas_antes_digitais.json
+mvp/tools/capa-*-antes.json
+mvp/tools/importacao_capas.jsonl
