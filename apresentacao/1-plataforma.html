@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jacoteca · Parte 1 — A plataforma</title>
+<link rel="icon" type="image/png" href="img/icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 ─ capa -->
+<section class="slide capa" data-title="Capa">
+  <div class="dotgrid"></div>
+  <div class="marca"><div class="selo">J.</div><span class="kicker">Escola Jacônias · biblioteca</span></div>
+  <h1>Jacoteca</h1>
+  <p class="sub">A biblioteca da escola, online: o aluno escolhe, o sistema reserva, o balcão entrega.</p>
+  <div class="chips">
+    <span class="chip">Parte 1 · a plataforma</span>
+    <span class="chip">Parte 2 · por dentro do código</span>
+  </div>
+  <div class="meta"><span>Apresentação de 25 de novembro de 2026</span><span>·</span><span>projeto do Okai</span></div>
+  <div class="foot"><span>Jacoteca — versão de demonstração</span><span>1 / 13</span></div>
+</section>
+
+<!-- 2 ─ problema -->
+<section class="slide" data-title="O problema">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o problema</span></div>
+  <h2>Como funciona hoje</h2>
+  <div class="grid g4">
+    <div class="card"><span class="num">01</span><h3>Fila no recreio</h3><p>Vinte minutos de recreio. Procurar ficha, achar livro na estante e anotar come metade.</p></div>
+    <div class="card"><span class="num">02</span><h3>A ficha some</h3><p>Quem levou o <i>Dom Casmurro</i> em março? Sem registro, a resposta é "acho que foi o 9º ano".</p></div>
+    <div class="card"><span class="num">03</span><h3>Acervo invisível</h3><p>O aluno só descobre o que existe quando vai até a estante. Muita coisa boa nunca é vista.</p></div>
+    <div class="card"><span class="num">04</span><h3>Nenhum número</h3><p>Quantos livros saíram no mês? Qual é o mais procurado? Ninguém sabe responder.</p></div>
+  </div>
+  <p class="plain">Nada disso é falha das pessoas. É falta de uma ferramenta simples — o problema é organizacional, não de esforço.</p>
+  <div class="foot"><span>Jacoteca</span><span>2 / 13</span></div>
+</section>
+
+<!-- 3 ─ a ideia -->
+<section class="slide" data-title="A ideia">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>a ideia</span></div>
+  <h2>A ideia em quatro passos</h2>
+  <p class="lead">O aluno não precisa mais ir até a estante para descobrir o que existe — nem o bibliotecário precisa adivinhar quem está com o quê.</p>
+  <div class="flow">
+    <div class="step on"><small>passo 1 · aluno</small><strong>Escolhe e pede</strong><p>Entra com o RA, vê a capa, a sinopse e se tem exemplar livre. Clica em pedir.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>passo 2 · sistema</small><strong>Reserva o exemplar</strong><p>O livro fica preso no nome dele. Ninguém mais consegue pedir aquele exemplar.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>passo 3 · biblioteca</small><strong>Separa e entrega</strong><p>O bibliotecário vê a lista, separa o livro e registra a retirada em um clique.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>passo 4 · depois</small><strong>Devolve e volta</strong><p>Registra a devolução; o exemplar volta para o acervo automaticamente.</p></div>
+  </div>
+  <p class="plain">Em uma frase: o papel sai do meio. O que era anotado à mão vira registro com data, nome e prazo.</p>
+  <div class="foot"><span>Jacoteca</span><span>3 / 13</span></div>
+</section>
+
+<!-- 4 ─ login -->
+<section class="slide" data-title="O login">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>entrar no site</span></div>
+  <div class="split">
+    <div class="col">
+      <h2>Login com o RA da SED</h2>
+      <ul>
+        <li><b>Sem cadastro novo.</b> Não existe tela de "criar conta" — o aluno usa o que a escola já deu.</li>
+        <li><b>A SED confirma.</b> O site pergunta para a Secretaria se aquele RA e aquela senha batem. Se não batem, não entra.</li>
+        <li><b>Turma e série vêm sozinhas.</b> A matrícula informa o ano e a turma (3B, 1C) e o site mostra no cabeçalho.</li>
+        <li><b>Senha não fica guardada.</b> O site nunca armazena a senha do aluno — só confirma com a SED.</li>
+      </ul>
+      <p class="plain">É a mesma lógica do portal do aluno: uma porta só, a mesma chave. Menos senha para esquecer, menos fila para resetar.</p>
+    </div>
+    <div class="col imgfit"><figure><img class="shot" src="img/01-login.jpg" alt="Tela de login"><figcaption>Tela de entrada — capturada do site em produção.</figcaption></figure></div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>4 / 13</span></div>
+</section>
+
+<!-- 5 ─ catálogo -->
+<section class="slide" data-title="O catálogo">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o catálogo</span></div>
+  <div class="split inv">
+    <div class="col imgfit"><figure><img class="shot" src="img/02-catalogo.jpg" alt="Catálogo de livros"><figcaption>Catálogo: busca, filtro por gênero e estantes com capa.</figcaption></figure></div>
+    <div class="col">
+      <h2>O acervo inteiro na tela</h2>
+      <ul>
+        <li><b>Busca por título, autor ou gênero</b> — e o resultado já diz se tem exemplar livre.</li>
+        <li><b>Capa de verdade</b>, buscada de base pública de livros (Open Library e Google Livros); o acervo já vem com capa na primeira execução.</li>
+        <li><b>Prateleiras prontas:</b> mais alugados, melhores avaliados e novidades do acervo.</li>
+        <li><b>Cor por livro</b>, para a estante não ficar cinza e a capa faltante ainda ter identidade.</li>
+      </ul>
+      <p class="plain">Pense na vitrine da livraria: o aluno vê a capa, lê a sinopse e decide. Só que a vitrine é a do acervo da escola.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>5 / 13</span></div>
+</section>
+
+<!-- 6 ─ ficha e pedido -->
+<section class="slide" data-title="A ficha do livro">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o pedido</span></div>
+  <div class="split">
+    <div class="col">
+      <h2>A ficha do livro</h2>
+      <ul>
+        <li><b>Sinopse, autor, ano e gênero</b> — o aluno escolhe sabendo o que vai levar.</li>
+        <li><b>Quantos exemplares existem e quantos estão livres</b>, atualizado na hora em que alguém pede.</li>
+        <li><b>Um botão: pedir emprestado.</b> O pedido cai direto na fila do balcão, com prazo de retirada.</li>
+        <li><b>Sem livro esgotado:</b> se não há exemplar livre, o botão não deixa pedir — em vez de prometer e frustrar.</li>
+      </ul>
+      <p class="plain">É a diferença entre "acho que tem" e "tem dois, e um é seu se você clicar agora".</p>
+    </div>
+    <div class="col imgfit"><figure><img class="shot" src="img/03-livro.jpg" alt="Ficha do livro"><figcaption>Ficha do livro com sinopse e disponibilidade.</figcaption></figure></div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>6 / 13</span></div>
+</section>
+
+<!-- 7 ─ caminho do livro -->
+<section class="slide" data-title="O caminho do livro">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o caminho do livro</span></div>
+  <h2>Os quatro estados do empréstimo</h2>
+  <div class="flow">
+    <div class="step"><small>aluno clica</small><strong>Solicitado</strong><p>Exemplar reservado. O aluno vê na tela dele.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><small>balcão separa</small><strong>Pronto</strong><p>O livro está no balcão esperando, com prazo de retirada.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><small>aluno retira</small><strong>Ativo</strong><p>Conta prazo de devolução, data prevista calculada.</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><small>aluno devolve</small><strong>Devolvido</strong><p>Volta ao acervo e libera o próximo da fila.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:1vh">
+    <div class="card"><h3>Sem retirada, volta sozinho</h3><p>Se o aluno não busca o livro no prazo, o pedido expira e o exemplar é liberado — sem ninguém precisar lembrar.</p></div>
+    <div class="card"><h3>Limites que protegem o acervo</h3><p>No máximo 2 pedidos aguardando e 3 livros em casa por aluno. Os números são configuráveis pela escola.</p></div>
+    <div class="card"><h3>Cancelar é permitido</h3><p>Enquanto não retirou, o aluno cancela sozinho — e o livro volta para a prateleira na mesma hora.</p></div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>7 / 13</span></div>
+</section>
+
+<!-- 8 ─ aluno x balcão -->
+<section class="slide" data-title="Os dois lados">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>os dois lados da tela</span></div>
+  <div class="split">
+    <div class="col">
+      <h2>O mesmo dado dos dois lados</h2>
+      <p>Uma das regras do projeto: nada de "no sistema está diferente". O aluno enxerga o status do pedido, o prazo e o que já devolveu. O bibliotecário enxerga a mesma linha, com o nome e a turma de quem pediu.</p>
+      <ul>
+        <li><b>Aluno:</b> "Meus empréstimos" com status, datas e o que está atrasado.</li>
+        <li><b>Balcão:</b> fila de pedidos, retiradas e devoluções do dia.</li>
+        <li><b>Fim da pergunta repetida:</b> "professora, meu livro já chegou?" — está na tela.</li>
+      </ul>
+      <p class="plain">Duas telas diferentes, o mesmo banco de dados. É isso que faz o balcão e o aluno falarem a mesma língua.</p>
+    </div>
+    <div class="col">
+      <figure><img class="shot" src="img/06-emprestimos-aluno.jpg" alt="Empréstimos do aluno"><figcaption>Área do aluno: cada empréstimo com status, data e botão de cancelar.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>8 / 13</span></div>
+</section>
+
+<!-- 9 ─ painel do bibliotecário -->
+<section class="slide" data-title="Painel do bibliotecário">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o painel de quem trabalha</span></div>
+  <div class="split inv">
+    <div class="col imgfit"><figure><img class="shot" src="img/04-dashboard-admin.jpg" alt="Painel administrativo"><figcaption>Painel: contadores, fila de preparo, prontos para retirada e atrasados.</figcaption></figure></div>
+    <div class="col">
+      <h2>As perguntas do dia</h2>
+      <ul>
+        <li><b>Quantos livros estão fora</b>, quantos atrasados e quais vencem hoje.</li>
+        <li><b>O que os alunos estão levando</b> — lista dos mais emprestados, para repor o que faz falta.</li>
+        <li><b>Fila de trabalho:</b> o que está pedido, o que já foi separado e o que precisa ser devolvido.</li>
+        <li><b>Relatório por período</b> para mostrar movimento à direção (quantos empréstimos, quais turmas).</li>
+      </ul>
+      <p class="plain">Deixa de ser "eu acho que esse mês saiu bastante" e passa a ser um número que dá para imprimir.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>9 / 13</span></div>
+</section>
+
+<!-- 10 ─ acervo -->
+<section class="slide" data-title="Cadastrar o acervo">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>o acervo</span></div>
+  <div class="split">
+    <div class="col">
+      <h2>Cadastro com foto da capa</h2>
+      <ul>
+        <li><b>Foto da capa:</b> o site lê o título e o autor da imagem e preenche o formulário.</li>
+        <li><b>ISBN:</b> digitando o código, busca os dados do livro em base pública.</li>
+        <li><b>Conferência humana:</b> nada é salvo sem alguém olhar e confirmar — o sistema sugere, a biblioteca decide.</li>
+        <li><b>Estoque por exemplar:</b> dá para ter 5 cópias do mesmo título e o site controla cada uma.</li>
+      </ul>
+      <p class="plain">A ideia é que catalogar 300 livros não vire um fim de semana inteiro digitando capa por capa.</p>
+    </div>
+    <div class="col imgfit"><figure><img class="shot" src="img/07-acervo-admin.jpg" alt="Acervo no painel"><figcaption>Acervo: cadastro com foto/ISBN e o que já está catalogado.</figcaption></figure></div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>10 / 13</span></div>
+</section>
+
+<!-- 11 ─ celular e tema escuro -->
+<section class="slide" data-title="No celular">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>onde o aluno vai usar</span></div>
+  <h2>Celular e tema escuro</h2>
+  <div class="split" style="grid-template-columns:1.35fr 1fr">
+    <div class="col">
+      <div style="display:flex;gap:1.4vw;align-items:flex-start">
+        <figure style="flex:1;min-width:0"><img class="shot" src="img/08-mobile.jpg" alt="Versão celular" style="width:100%;height:36vh;object-fit:cover;object-position:top center;background:#fff"><figcaption>No celular: a mesma área administrativa, em tela pequena.</figcaption></figure>
+        <figure style="flex:1;min-width:0"><img class="shot" src="img/09-login-escuro.jpg" alt="Tema escuro" style="width:100%;height:36vh;object-fit:contain;object-position:top center;background:#0f1218"><figcaption>Tema escuro: a mesma tela, de noite, sem estourar a vista.</figcaption></figure>
+      </div>
+    </div>
+    <div class="col">
+      <ul>
+        <li><b>Nenhum aplicativo para instalar.</b> Abre no navegador, no celular ou no computador da escola.</li>
+        <li><b>Tema claro e escuro</b> — o aluno escolhe; a leitura fica confortável nas duas.</li>
+        <li><b>Capa, capa e texto legíveis</b> em tela pequena: o botão de pedir não some embaixo do dedo.</li>
+      </ul>
+      <p class="plain">Site que abre em qualquer aparelho vale mais que aplicativo: não depende de aprovar na loja, nem de o aluno ter espaço no celular.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>11 / 13</span></div>
+</section>
+
+<!-- 12 ─ dados e segurança -->
+<section class="slide" data-title="Dados e segurança">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>dados e segurança</span></div>
+  <h2>O que o site guarda</h2>
+  <div class="grid g4">
+    <div class="card"><span class="num">a senha</span><h3>Nunca é guardada</h3><p>Quem confere a senha é a SED. O site só recebe de volta o nome e a turma.</p></div>
+    <div class="card"><span class="num">a sessão</span><h3>Dura 24 horas</h3><p>Depois disso, precisa entrar de novo. Sair do site derruba a sessão na hora.</p></div>
+    <div class="card"><span class="num">o ataque</span><h3>Tem freio</h3><p>Oito tentativas erradas e aquele RA naquele aparelho espera dez minutos. Um robô não varre senhas.</p></div>
+    <div class="card"><span class="num">o banco</span><h3>Fica com a escola</h3><p>Nome, CPF e e-mail ficam num arquivo só, no computador da biblioteca — e fora do repositório público.</p></div>
+  </div>
+  <p class="plain">Traduzindo: o site não é um cofre de senhas — ele é uma portaria. Confere o crachá com quem emitiu, anota a entrada e não deixa passar em bando.</p>
+  <div class="foot"><span>Jacoteca</span><span>12 / 13</span></div>
+</section>
+
+<!-- 13 ─ status e próximos passos -->
+<section class="slide" data-title="Pronto e o que falta">
+  <div class="head"><span><b>Parte 1</b> · a plataforma</span><span>onde estamos</span></div>
+  <h2>O que está pronto e o que falta</h2>
+  <div class="grid g2" style="margin-bottom:1.6vh">
+    <div class="card" style="border-color:rgba(11,75,208,.4)">
+      <h3>Pronto e no ar</h3>
+      <p style="font-size:1vw;line-height:1.6">
+        login real pela SED · catálogo com capas · pedido, separação, retirada e devolução ·
+        painel com números · cadastro de livro com foto · renovação de prazo · recado do bibliotecário ·
+        avaliação dos alunos com estrelas · contador de livros por aluno · site público em<br>
+        <b style="color:var(--cobalto)">jacoteca.jaconias.uk</b>
+      </p>
+    </div>
+    <div class="card" style="border-color:rgba(255,91,69,.45)">
+      <h3 style="color:var(--coral)">Ainda não existe (e é decisão da escola)</h3>
+      <p style="font-size:1vw;line-height:1.6">
+        multa por atraso · fila de reserva para livro esgotado ·
+        notificação por e-mail · teste com uma turma inteira
+      </p>
+    </div>
+  </div>
+  <p class="lead" style="font-size:1.3vw"><b>Agora, o teste de verdade:</b> as três pessoas que programam vão olhar o código comigo na parte 2. As duas que não programam têm a tarefa mais difícil — dizer se essa tela faz sentido para quem vai usar.</p>
+  <div class="foot"><span>Jacoteca — obrigado</span><span>13 / 13</span></div>
+</section>
+
+</div>
+<div class="bar"></div>
+<script src="deck.js"></script>
+</body>
+</html>

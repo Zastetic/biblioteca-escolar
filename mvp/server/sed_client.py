@@ -114,18 +114,22 @@ def normalizar_nome(nome: str) -> str:
 
 def _validar_mock(ra: str, senha: str) -> dict:
     """Modo mock (dev offline). Procura pela chave canônica e, se não achar, pelo RA cru
-    (os alunos seed do banco estão gravados sem o sufixo 'sp')."""
+    (os alunos seed do banco estão gravados sem o sufixo 'sp').
+
+    A senha NÃO vem do banco: é conferida contra as credenciais fictícias de `db.SENHAS_MOCK`
+    (ver decisão de LGPD em db.py). O banco só empresta nome e turma.
+    """
     conn = db.conectar()
     try:
         row = conn.execute(
-            "SELECT ra, nome, turma, senha_hash FROM alunos WHERE ra IN (?, ?)",
+            "SELECT ra, nome, turma FROM alunos WHERE ra IN (?, ?)",
             (chave_aluno(ra), ra),
         ).fetchone()
     finally:
         conn.close()
     if not row:
         raise ValueError("RA ou senha incorretos. Confira os dados e tente novamente.")
-    if row["senha_hash"] != db.hash_senha(senha):
+    if not db.senha_mock_confere(row["ra"], senha):
         raise ValueError("RA ou senha incorretos. Confira os dados e tente novamente.")
     return {"ra": row["ra"], "nome": row["nome"], "turma": row["turma"]}
 
@@ -176,23 +180,20 @@ def _validar_sed(ra: str, senha: str) -> dict:
     du = dados.get("DadosUsuario") or {}
     turma = _turma_da_matricula(sessao, str(du.get("CD_USUARIO") or ""))
     nome = normalizar_nome(du.get("NAME") or f"Aluno {ra}")
-    cpf = str(du.get("NR_CPF") or "")
-    email = du.get("EMAIL") or ""
-    nascimento = ""
-    a = du.get("A") or []
-    if a and a[0].get("DT_NASC"):
-        nascimento = a[0]["DT_NASC"][:10]
 
+    # LGPD (art. 6, III — minimização): a SED devolve CPF, e-mail e data de nascimento, mas
+    # o site NÃO usa nenhum dos três em nenhuma tela ou regra. Campo sem finalidade não é
+    # gravado. Só ficam RA, nome e turma — o necessário para o empréstimo funcionar.
     conn = db.conectar()
     try:
         conn.execute(
-            """INSERT INTO alunos (ra, nome, turma, cpf, email, nascimento)
-               VALUES (?, ?, ?, ?, ?, ?)
+            """INSERT INTO alunos (ra, nome, turma)
+               VALUES (?, ?, ?)
                ON CONFLICT(ra) DO UPDATE SET
-                 nome = excluded.nome, cpf = excluded.cpf,
-                 email = excluded.email, nascimento = excluded.nascimento,
-                 turma = CASE WHEN excluded.turma <> '' THEN excluded.turma ELSE alunos.turma END""",
-            (chave, nome, turma, cpf, email, nascimento),
+                 nome = excluded.nome,
+                 turma = CASE WHEN excluded.turma <> '' THEN excluded.turma ELSE alunos.turma END,
+                 senha_hash = ''""",
+            (chave, nome, turma),
         )
         conn.commit()
     finally:

@@ -125,9 +125,52 @@ def extrair_bearer(authorization: str = Header(default="")) -> str:
     return token
 
 
+# --- sessão em cookie, para sobreviver a abas novas (link do QR, favorito) -------------
+# Sem Max-Age/Expires: é cookie de SESSÃO. Vale para todas as abas do navegador e morre
+# quando ele fecha — no PC compartilhado da escola ninguém herda a conta de outro aluno.
+COOKIE_SESSAO = "biblio_sessao"
+
+
+def _cookie_seguro(request: Request) -> bool:
+    """Secure só quando a borda é HTTPS: no túnel da Cloudflare a origem enxerga http."""
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if proto == "https":
+        return True
+    if '"scheme":"https"' in (request.headers.get("cf-visitor") or ""):
+        return True
+    return request.url.scheme == "https"
+
+
+def gravar_cookie_sessao(response, request: Request, token: str) -> None:
+    """Grava o token num cookie HttpOnly (o JS não lê) e SameSite=Lax (corta POST de outro site)."""
+    response.set_cookie(
+        COOKIE_SESSAO,
+        token,
+        path="/",
+        httponly=True,
+        samesite="lax",
+        secure=_cookie_seguro(request),
+    )
+
+
+def apagar_cookie_sessao(response) -> None:
+    response.delete_cookie(COOKIE_SESSAO, path="/")
+
+
+def extrair_token(request: Request, authorization: str = Header(default="")) -> str:
+    """Token do header Bearer (cliente atual) ou, na falta dele, do cookie de sessão."""
+    if authorization.startswith("Bearer "):
+        token = authorization[7:].strip()
+        if token:
+            return token
+    return (request.cookies.get(COOKIE_SESSAO) or "").strip()
+
+
 def get_usuario(request: Request, authorization: str = Header(default="")) -> dict:
     """Dependency: exige token válido (não expirado, não revogado)."""
-    token = extrair_bearer(authorization)
+    token = extrair_token(request, authorization)
+    if not token:
+        raise HTTPException(status_code=401, detail="Token ausente ou formato inválido.")
     conn = db.conectar()
     try:
         user = usuario_por_token(conn, token)

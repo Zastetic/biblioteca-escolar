@@ -10,6 +10,7 @@ Segurança aplicada:
 - Transação atômica no empréstimo (evita dois alunos pegarem o último exemplar)
 - Hook anti-bot Cloudflare Turnstile no login (ativa com TURNSTILE_SECRET_KEY)
 """
+import hashlib
 import os
 import tempfile
 import time
@@ -18,7 +19,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 import requests
@@ -49,7 +50,13 @@ async def security_headers(request: Request, call_next):
         response = await call_next(request)
         # index.html guarda os `?v=` de app.js/estilo.css: se ele ficar em cache,
         # o navegador continua rodando o JS antigo depois de uma publicação.
-        if request.url.path in ("/", "/index.html"):
+        # sw.js/manifest entram na mesma regra: service worker em cache = app preso na versão velha.
+        # Rotas do SPA (/catalogo, /livro/8) também: o catch-all devolve o index.html e, sem
+        # no-cache, o navegador serve essa casca do cache HTTP quando está offline — aí o
+        # service worker nunca é chamado e a tela de "sem conexão" não aparece.
+        ultimo = request.url.path.rsplit("/", 1)[-1]
+        eh_rota_spa = "." not in ultimo or request.url.path in ("/", "/index.html")
+        if request.url.path in ("/manifest.webmanifest", "/pwa.js") or eh_rota_spa:
             response.headers["Cache-Control"] = "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -57,11 +64,14 @@ async def security_headers(request: Request, call_next):
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "script-src 'self' https://challenges.cloudflare.com; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src https://fonts.gstatic.com; "
+        # fontes são servidas pelo próprio site (/fontes/): nenhuma requisição a
+        # fonts.googleapis.com/gstatic, que mandaria IP de aluno para o Google (LGPD).
+        "style-src 'self' 'unsafe-inline'; "
+        "font-src 'self'; "
         "img-src 'self' data: blob: https://books.google.com https://covers.openlibrary.org https://upload.wikimedia.org; "
         "connect-src 'self' https://www.googleapis.com https://challenges.cloudflare.com; "
         "frame-src https://challenges.cloudflare.com; "
+        "worker-src 'self'; manifest-src 'self'; "
         "frame-ancestors 'none'; "
         "base-uri 'self'; form-action 'self'"
     )
@@ -107,6 +117,16 @@ class DevolucaoBody(BaseModel):
     emprestimo_id: int = Field(ge=1)
 
 
+class FeedbackBody(BaseModel):
+    emprestimo_id: int = Field(ge=1)
+    texto: str = Field(default="", max_length=600)
+
+
+class AvaliacaoBody(BaseModel):
+    nota: int = Field(ge=1, le=5)
+    comentario: str = Field(default="", max_length=600)
+
+
 class AdminBody(BaseModel):
     ra: str = Field(min_length=1, max_length=20)
 
@@ -116,6 +136,7 @@ class ConfigBody(BaseModel):
     limite_livros_por_aluno: int | None = Field(default=None, ge=1, le=50)
     prazo_preparacao_dias: int | None = Field(default=None, ge=1, le=30)
     limite_solicitacoes_pendentes: int | None = Field(default=None, ge=1, le=20)
+    max_renovacoes: int | None = Field(default=None, ge=0, le=5)
 
 
 # =====================================================================
@@ -130,7 +151,7 @@ def _status_emprestimo(row) -> str:
     return st
 
 
-def _emprestimo_dict(row, prazo_preparacao_dias: int | None = None) -> dict:
+def _emprestimo_dict(row, prazo_preparacao_dias: int | None = None, cfg: dict | None = None) -> dict:
     status = _status_emprestimo(row)
     dias = 0
     if status == "atrasado" and row["data_prevista"]:
@@ -152,7 +173,14 @@ def _emprestimo_dict(row, prazo_preparacao_dias: int | None = None) -> dict:
         "data_prevista": row["data_prevista"],
         "data_devolucao": row["data_devolucao"],
         "dias_atraso": dias,
+        "renovacoes": row["renovacoes"] if "renovacoes" in row.keys() else 0,
+        "feedback": row["feedback"] if "feedback" in row.keys() else "",
+        "feedback_em": row["feedback_em"] if "feedback_em" in row.keys() else None,
+        "aluno_ativos": row["aluno_ativos"] if "aluno_ativos" in row.keys() else None,
     }
+    max_renov = cfg["max_renovacoes"] if cfg else 1
+    d["max_renovacoes"] = max_renov
+    d["pode_renovar"] = status == "ativo" and d["renovacoes"] < max_renov
     if status == "solicitado" and prazo_preparacao_dias:
         exp = date.fromisoformat(row["data_solicitacao"]) + timedelta(days=prazo_preparacao_dias)
         d["expira_em"] = exp.isoformat()
@@ -194,7 +222,7 @@ def _validar_turnstile(request: Request, token: str) -> None:
 # Auth
 # =====================================================================
 @app.post("/api/auth/login")
-def login(body: LoginBody, request: Request):
+def login(body: LoginBody, request: Request, response: Response):
     _validar_turnstile(request, body.cf_turnstile_token)
     auth.checar_rate_limit(body.ra, request)
 
@@ -211,6 +239,8 @@ def login(body: LoginBody, request: Request):
         is_admin = conn.execute("SELECT 1 FROM admins WHERE ra = ?", (dados["ra"],)).fetchone() is not None
     finally:
         conn.close()
+    # cookie de sessão: a sessão passa a valer entre abas (o token no header continua aceito)
+    auth.gravar_cookie_sessao(response, request, sessao["token"])
     return {
         "token": sessao["token"],
         "expira_em": sessao["expira_em"],
@@ -219,8 +249,9 @@ def login(body: LoginBody, request: Request):
 
 
 @app.post("/api/auth/logout")
-def logout(request: Request, user: dict = Depends(auth.get_usuario)):
+def logout(request: Request, response: Response, user: dict = Depends(auth.get_usuario)):
     auth.revogar_token(db.conectar(), request.state.token)
+    auth.apagar_cookie_sessao(response)
     return {"ok": True}
 
 
@@ -302,6 +333,7 @@ def catalogo_destaques(user: dict = Depends(auth.get_usuario)):
 
 @app.get("/api/livros/{livro_id}")
 def detalhe_livro(livro_id: int, user: dict = Depends(auth.get_usuario)):
+    """Livro + avaliações dos alunos (nota e comentário de quem já leu)."""
     conn = db.conectar()
     try:
         row = conn.execute(
@@ -309,11 +341,65 @@ def detalhe_livro(livro_id: int, user: dict = Depends(auth.get_usuario)):
             " FROM livros WHERE id = ?",
             (livro_id,),
         ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Livro não encontrado.")
+        resumo = conn.execute(
+            "SELECT COUNT(*) AS n, ROUND(AVG(nota), 1) AS media FROM avaliacoes WHERE livro_id = ?",
+            (livro_id,),
+        ).fetchone()
+        minha = conn.execute(
+            "SELECT nota, comentario, criado_em FROM avaliacoes WHERE livro_id = ? AND aluno_ra = ?",
+            (livro_id, user["ra"]),
+        ).fetchone()
+        # avaliação é de quem já retirou o livro alguma vez (não de quem só viu a capa)
+        ja_pegou = conn.execute(
+            "SELECT 1 FROM emprestimos WHERE livro_id = ? AND aluno_ra = ? AND data_emprestimo IS NOT NULL LIMIT 1",
+            (livro_id, user["ra"]),
+        ).fetchone() is not None
+        ultimas = conn.execute(
+            "SELECT a.nota, a.comentario, a.criado_em, al.nome"
+            " FROM avaliacoes a JOIN alunos al ON al.ra = a.aluno_ra"
+            " WHERE a.livro_id = ? ORDER BY a.criado_em DESC, a.id DESC LIMIT 5",
+            (livro_id,),
+        ).fetchall()
     finally:
         conn.close()
-    if not row:
-        raise HTTPException(status_code=404, detail="Livro não encontrado.")
-    return dict(row)
+    d = dict(row)
+    d["avaliacoes_alunos"] = resumo["n"]
+    d["nota_alunos"] = resumo["media"]
+    d["minha_avaliacao"] = dict(minha) if minha else None
+    d["pode_avaliar"] = ja_pegou
+    d["ultimas_avaliacoes"] = [dict(x) for x in ultimas]
+    return d
+
+
+@app.post("/api/livros/{livro_id}/avaliacao")
+def avaliar_livro(livro_id: int, body: AvaliacaoBody, user: dict = Depends(auth.get_usuario)):
+    """Aluno dá nota (1 a 5) e comentário opcional para um livro que já pegou. Reavaliar substitui."""
+    conn = db.conectar()
+    try:
+        if not conn.execute("SELECT 1 FROM livros WHERE id = ?", (livro_id,)).fetchone():
+            raise HTTPException(status_code=404, detail="Livro não encontrado.")
+        pegou = conn.execute(
+            "SELECT 1 FROM emprestimos WHERE livro_id = ? AND aluno_ra = ? AND data_emprestimo IS NOT NULL LIMIT 1",
+            (livro_id, user["ra"]),
+        ).fetchone()
+        if not pegou:
+            raise HTTPException(status_code=400, detail="Só quem já pegou este livro pode avaliar.")
+        conn.execute(
+            "INSERT INTO avaliacoes (livro_id, aluno_ra, nota, comentario) VALUES (?, ?, ?, ?)"
+            " ON CONFLICT(livro_id, aluno_ra) DO UPDATE SET nota = excluded.nota,"
+            " comentario = excluded.comentario, criado_em = datetime('now')",
+            (livro_id, user["ra"], body.nota, body.comentario.strip()),
+        )
+        conn.commit()
+        r = conn.execute(
+            "SELECT COUNT(*) AS n, ROUND(AVG(nota), 1) AS media FROM avaliacoes WHERE livro_id = ?",
+            (livro_id,),
+        ).fetchone()
+        return {"ok": True, "nota_alunos": r["media"], "avaliacoes_alunos": r["n"]}
+    finally:
+        conn.close()
 
 
 @app.post("/api/livros", status_code=201)
@@ -390,22 +476,35 @@ CAPA_VISION_MODEL = "ministral-14b-latest"
 
 
 def _identificar_texto_capa(caminho: Path) -> dict[str, str]:
-    response = requests.post(
-        CAPA_VISION_URL,
-        json={
-            "prompt": CAPA_VISION_PROMPT,
-            "images": [str(caminho)],
-            "model": CAPA_VISION_MODEL,
-            "rota": "api",
-            "max_tokens": 350,
-        },
-        timeout=(3, 75),
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if not isinstance(payload, dict) or not payload.get("text"):
-        raise ValueError("A rota de visão não devolveu texto.")
-    return book_catalog.parse_visual_identity(payload["text"])
+    """OCR da capa pelo proxy de visão.
+
+    O proxy tem dois pools: `api` (chaves de API) e `playground`. Quando o pool de API
+    esgota (429), a leitura falhava inteira — então tenta na ordem e usa o primeiro que
+    devolver texto. Ordem configurável em CAPA_VISION_ROTAS.
+    """
+    rotas = [r.strip() for r in os.environ.get("CAPA_VISION_ROTAS", "api,playground").split(",") if r.strip()]
+    falhas: list[str] = []
+    for rota in rotas:
+        try:
+            response = requests.post(
+                CAPA_VISION_URL,
+                json={
+                    "prompt": CAPA_VISION_PROMPT,
+                    "images": [str(caminho)],
+                    "model": CAPA_VISION_MODEL,
+                    "rota": rota,
+                    "max_tokens": 350,
+                },
+                timeout=(3, 75),
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if isinstance(payload, dict) and payload.get("text"):
+                return book_catalog.parse_visual_identity(payload["text"])
+            falhas.append(f"{rota}: sem texto")
+        except Exception as exc:  # noqa: BLE001 - registra e tenta a próxima rota
+            falhas.append(f"{rota}: {exc}")
+    raise ValueError("nenhuma rota de visão respondeu (" + "; ".join(falhas) + ")")
 
 
 def _resposta_catalogo(identificacao: dict, matches: list, provedores: dict) -> dict:
@@ -466,6 +565,41 @@ async def ler_capa(file: UploadFile = File(...), user: dict = Depends(auth.requi
         return _resposta_catalogo(identificacao, matches, provedores)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+@app.post("/api/livros/{livro_id}/capa")
+async def enviar_capa(livro_id: int, file: UploadFile = File(...), user: dict = Depends(auth.require_admin)):
+    """Troca a capa do livro por uma imagem enviada do computador (somente admin)."""
+    content_type = (file.content_type or "").lower()
+    formatos = {"image/jpeg": (".jpg", (b"\xff\xd8\xff",)), "image/png": (".png", (b"\x89PNG\r\n\x1a\n",)),
+                "image/webp": (".webp", (b"RIFF",))}
+    formato = formatos.get(content_type)
+    if not formato:
+        raise HTTPException(status_code=400, detail="Envie uma imagem JPG, PNG ou WebP.")
+    extensao, assinaturas = formato
+
+    dados = await file.read(8 * 1024 * 1024 + 1)
+    if len(dados) > 8 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Imagem muito grande (máximo 8MB).")
+    if not any(dados.startswith(a) for a in assinaturas):
+        raise HTTPException(status_code=400, detail="O arquivo não corresponde ao formato de imagem enviado.")
+    if content_type == "image/webp" and dados[8:12] != b"WEBP":
+        raise HTTPException(status_code=400, detail="O arquivo não corresponde ao formato de imagem enviado.")
+
+    conn = db.conectar()
+    try:
+        if not conn.execute("SELECT 1 FROM livros WHERE id = ?", (livro_id,)).fetchone():
+            raise HTTPException(status_code=404, detail="Livro não encontrado.")
+        pasta = WEB_DIR / "capas"
+        pasta.mkdir(parents=True, exist_ok=True)
+        nome = f"capa-{livro_id}-{hashlib.sha1(dados).hexdigest()[:10]}{extensao}"
+        (pasta / nome).write_bytes(dados)
+        capa_url = f"capas/{nome}"
+        conn.execute("UPDATE livros SET capa_url = ? WHERE id = ?", (capa_url, livro_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"id": livro_id, "capa_url": capa_url}
 
 
 # =====================================================================
@@ -623,7 +757,7 @@ def meus_emprestimos(user: dict = Depends(auth.get_usuario)):
         ).fetchall()
     finally:
         conn.close()
-    return [_emprestimo_dict(r, cfg["prazo_preparacao_dias"]) for r in rows]
+    return [_emprestimo_dict(r, cfg["prazo_preparacao_dias"], cfg) for r in rows]
 
 
 @app.get("/api/emprestimos")
@@ -634,7 +768,10 @@ def listar_emprestimos(
     user: dict = Depends(auth.require_admin),
 ):
     """Admin: todos os empréstimos, com busca livre por nome do aluno ou título do livro."""
-    sql = """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.turma AS aluno_turma
+    sql = """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome,
+                   a.turma AS aluno_turma,
+                   (SELECT COUNT(*) FROM emprestimos x
+                     WHERE x.aluno_ra = e.aluno_ra AND x.status = 'ativo') AS aluno_ativos
             FROM emprestimos e
             JOIN livros l ON l.id = e.livro_id
             JOIN alunos a ON a.ra = e.aluno_ra
@@ -661,7 +798,92 @@ def listar_emprestimos(
         rows = conn.execute(sql, params).fetchall()
     finally:
         conn.close()
-    return [_emprestimo_dict(r, cfg["prazo_preparacao_dias"]) for r in rows]
+    return [_emprestimo_dict(r, cfg["prazo_preparacao_dias"], cfg) for r in rows]
+
+
+@app.post("/api/emprestimos/renovar")
+def renovar_emprestimo(body: DevolucaoBody, user: dict = Depends(auth.get_usuario)):
+    """Estende o prazo de um empréstimo ativo. Aluno renova o próprio; admin renova qualquer um."""
+    conn = db.conectar()
+    try:
+        cfg = db.get_config(conn)
+        row = conn.execute(
+            "SELECT e.*, l.titulo FROM emprestimos e JOIN livros l ON l.id = e.livro_id WHERE e.id = ?",
+            (body.emprestimo_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Empréstimo não encontrado.")
+        if not user["is_admin"] and row["aluno_ra"] != user["ra"]:
+            raise HTTPException(status_code=403, detail="Este empréstimo não é seu.")
+        if row["data_devolucao"] or row["status"] == "devolvido":
+            raise HTTPException(status_code=400, detail="Este empréstimo já foi devolvido.")
+        if row["status"] != "ativo" or not row["data_emprestimo"]:
+            raise HTTPException(status_code=400, detail="Só é possível renovar um livro que já foi retirado.")
+        if _status_emprestimo(row) == "atrasado":
+            raise HTTPException(status_code=400, detail="Livro em atraso não pode ser renovado — devolva no balcão.")
+        if row["renovacoes"] >= cfg["max_renovacoes"]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Limite de {cfg['max_renovacoes']} renovação(ões) por empréstimo já foi usado.",
+            )
+        base = date.fromisoformat(row["data_prevista"]) if row["data_prevista"] else date.today()
+        if base < date.today():
+            base = date.today()
+        nova = (base + timedelta(days=cfg["prazo_emprestimo_dias"])).isoformat()
+        conn.execute(
+            "UPDATE emprestimos SET data_prevista = ?, renovacoes = renovacoes + 1 WHERE id = ?",
+            (nova, row["id"]),
+        )
+        conn.commit()
+        return {
+            "ok": True,
+            "livro": row["titulo"],
+            "nova_prevista": nova,
+            "renovacoes": row["renovacoes"] + 1,
+            "max_renovacoes": cfg["max_renovacoes"],
+        }
+    finally:
+        conn.close()
+
+
+@app.put("/api/emprestimos/feedback")
+def feedback_emprestimo(body: FeedbackBody, user: dict = Depends(auth.require_admin)):
+    """Bibliotecário escreve um recado no empréstimo; o aluno vê no card dele. Texto vazio apaga."""
+    texto = body.texto.strip()
+    conn = db.conectar()
+    try:
+        row = conn.execute(
+            "SELECT e.id, l.titulo, a.nome AS aluno_nome FROM emprestimos e"
+            " JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra WHERE e.id = ?",
+            (body.emprestimo_id,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Empréstimo não encontrado.")
+        conn.execute(
+            "UPDATE emprestimos SET feedback = ?, feedback_em = datetime('now') WHERE id = ?",
+            (texto, body.emprestimo_id),
+        )
+        conn.commit()
+        return {"ok": True, "feedback": texto, "aluno": row["aluno_nome"], "livro": row["titulo"]}
+    finally:
+        conn.close()
+
+
+@app.get("/api/limites")
+def limites_do_aluno(user: dict = Depends(auth.get_usuario)):
+    """Prazos e limites que o aluno precisa enxergar (não expõe o resto da configuração)."""
+    conn = db.conectar()
+    try:
+        cfg = db.get_config(conn)
+        return {
+            "prazo_emprestimo_dias": cfg["prazo_emprestimo_dias"],
+            "limite_livros_por_aluno": cfg["limite_livros_por_aluno"],
+            "limite_solicitacoes_pendentes": cfg["limite_solicitacoes_pendentes"],
+            "prazo_preparacao_dias": cfg["prazo_preparacao_dias"],
+            "max_renovacoes": cfg["max_renovacoes"],
+        }
+    finally:
+        conn.close()
 
 
 @app.post("/api/emprestimos/devolver")
@@ -834,6 +1056,9 @@ def set_config(body: ConfigBody, user: dict = Depends(auth.require_admin)):
         if body.limite_solicitacoes_pendentes is not None:
             conn.execute("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('limite_solicitacoes_pendentes', ?)",
                          (str(body.limite_solicitacoes_pendentes),))
+        if body.max_renovacoes is not None:
+            conn.execute("INSERT OR REPLACE INTO configuracoes (chave, valor) VALUES ('max_renovacoes', ?)",
+                         (str(body.max_renovacoes),))
         conn.commit()
         return db.get_config(conn)
     finally:
@@ -951,7 +1176,126 @@ def index():
     return FileResponse(WEB_DIR / "index.html")
 
 
-app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")
+# Página de acesso por QR Code (cartaz imprimível). Pública, sem login.
+@app.get("/acesso")
+def acesso_qr():
+    return FileResponse(WEB_DIR / "acesso.html")
+
+
+@app.get("/acesso/")
+def acesso_qr_barra():
+    return RedirectResponse(url="/acesso", status_code=308)
+
+
+# Privacidade e termos (LGPD). Pública de propósito: tem de ser legível ANTES do login —
+# é o link que aparece na tela de entrada e no rodapé de todas as páginas.
+@app.get("/privacidade")
+def privacidade():
+    return FileResponse(WEB_DIR / "privacidade.html")
+
+
+@app.get("/privacidade/")
+def privacidade_barra():
+    return RedirectResponse(url="/privacidade", status_code=308)
+
+
+@app.get("/termos")
+def termos():
+    return RedirectResponse(url="/privacidade#termos", status_code=307)
+
+
+# PWA: manifest e service worker precisam de tipo certo e de NÃO ficar em cache
+# (a Cloudflare segura arquivo de web/ por até 4 h; sw.js velho prende o app instalado).
+@app.get("/manifest.webmanifest")
+def pwa_manifest():
+    return FileResponse(
+        WEB_DIR / "manifest.webmanifest",
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/service-worker")
+def pwa_service_worker():
+    # Caminho SEM extensão de propósito: a Cloudflare cacheia .js por 4 h (max-age=14400),
+    # ignora o no-cache da origem e prende o app instalado na versão antiga. Caminho sem
+    # extensão entra como DYNAMIC na borda e o no-cache chega ao navegador.
+    return FileResponse(
+        WEB_DIR / "service-worker.js",
+        media_type="text/javascript",
+        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"},
+    )
+
+
+# ---- App Android (TWA gerado com Bubblewrap) -----------------------------------------
+# O APK é o mesmo site empacotado; o assetlinks.json é o que faz o app abrir SEM a barra
+# de endereço do Chrome (Digital Asset Links). Sem ele o TWA abre como navegador.
+APP_DIR = WEB_DIR.parent                      # mvp/
+DOWNLOADS_DIR = APP_DIR / "downloads"
+ANDROID_DIR = APP_DIR / "android"
+APK_ATUAL = DOWNLOADS_DIR / "jacoteca-1.2.0.apk"
+
+
+@app.get("/.well-known/assetlinks.json")
+def assetlinks():
+    return FileResponse(ANDROID_DIR / "assetlinks.json", media_type="application/json")
+
+
+@app.get("/download/jacoteca.apk")
+def baixar_apk():
+    """Link estável (é o que a UI usa): redireciona para o arquivo da versão atual.
+
+    O redirecionamento não fica em cache; o arquivo com o número da versão fica (immutable).
+    Assim dá para publicar APK novo sem a Cloudflare servir o antigo por causa da extensão .apk.
+    """
+    if not APK_ATUAL.is_file():
+        raise HTTPException(status_code=404, detail="APK não disponível.")
+    return RedirectResponse(url=f"/download/{APK_ATUAL.name}", status_code=302)
+
+
+@app.get("/download/{arquivo}")
+def baixar_arquivo(arquivo: str):
+    raiz = DOWNLOADS_DIR.resolve()
+    alvo = (raiz / arquivo).resolve()
+    if not alvo.is_file() or alvo.suffix != ".apk" or raiz not in alvo.parents:
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado.")
+    return FileResponse(
+        alvo,
+        media_type="application/vnd.android.package-archive",
+        filename=alvo.name,
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
+# Apresentação (slides) no mesmo domínio: /apresentacao/
+# TEM que ser montada ANTES do "/", senão o mount da raiz engole a rota.
+# A pasta fica fora do app (raiz do projeto) e é opcional: sem ela, o site sobe normal.
+APRES_DIR = Path(__file__).resolve().parent.parent.parent / "apresentacao"
+if APRES_DIR.is_dir():
+    @app.get("/apresentacao")
+    def apresentacao_sem_barra():
+        return RedirectResponse(url="/apresentacao/", status_code=308)
+
+    app.mount("/apresentacao", StaticFiles(directory=APRES_DIR, html=True), name="apresentacao")
+
+@app.get("/{caminho:path}")
+def front_estatico(caminho: str):
+    """Arquivos de web/ e, para qualquer outro caminho, o index.html do SPA.
+
+    As rotas do site são URLs de verdade (/login, /catalogo, /livro/7), então quem digita
+    ou recarrega a página precisa receber o index.html — o roteamento acontece no navegador.
+    """
+    if caminho.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Rota de API não encontrada.")
+    raiz = WEB_DIR.resolve()
+    alvo = (raiz / caminho).resolve()
+    if caminho and alvo.is_file() and str(alvo).startswith(str(raiz)):
+        return FileResponse(alvo)
+    # arquivo que não existe (tem extensão) NÃO vira index.html: senão o navegador recebe
+    # HTML no lugar de CSS/JS e o erro real fica escondido atrás de um MIME errado.
+    if "." in caminho.rsplit("/", 1)[-1]:
+        raise HTTPException(status_code=404, detail="Arquivo não encontrado.")
+    return FileResponse(raiz / "index.html")
 
 
 # =====================================================================

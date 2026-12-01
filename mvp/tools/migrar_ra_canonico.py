@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
 from sed_client import chave_aluno  # noqa: E402
 
-CAMPOS = ("nome", "turma", "cpf", "email", "nascimento", "senha_hash")
+CAMPOS = ("nome", "turma")  # LGPD: CPF/e-mail/nascimento não têm finalidade no site; senha saiu em 12/2026
 
 
 def dados_da_linha(row) -> dict:
@@ -101,11 +101,11 @@ def main():
                     valores[c] = m[c]
         if existente:
             conn.execute(
-                "UPDATE alunos SET nome=?, turma=?, cpf=?, email=?, nascimento=?, senha_hash=? WHERE ra=?",
+                "UPDATE alunos SET nome=?, turma=? WHERE ra=?",
                 (*[valores[c] for c in CAMPOS], chave))
         else:
             conn.execute(
-                "INSERT INTO alunos (ra, nome, turma, cpf, email, nascimento, senha_hash) VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO alunos (ra, nome, turma) VALUES (?,?,?)",
                 (chave, *[valores[c] for c in CAMPOS]))
 
         for m in membros:

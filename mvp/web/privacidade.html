@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacidade e termos · Jacoteca</title>
+<meta name="description" content="O que a Jacoteca guarda, para quê, por quanto tempo e como pedir acesso, correção ou exclusão dos seus dados (LGPD).">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2d3ce8">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="/fontes.css?v=20261201-lgpd2">
+<link rel="stylesheet" href="/estilo.css?v=20261201-lgpd2">
+<link rel="stylesheet" href="/privacidade.css?v=20261201-lgpd2">
+<script src="/tema.js"></script>
+</head>
+<body>
+
+<div class="ribbon">Secretaria de Educação · Acervo aberto · Devolução em até 14 dias</div>
+
+<header>
+  <a class="brand" href="/" style="text-decoration:none;color:inherit">
+    <div class="stamp" aria-label="Jacoteca">Jaco<br>teca</div>
+    <div>
+      <h1>Jacoteca</h1>
+      <div class="sub">Biblioteca escolar · empréstimos 2026</div>
+    </div>
+  </a>
+  <div class="regno">
+    <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/escuro"><span id="themeIcon">☾</span> <span id="themeLabel">Escuro</span></button>
+  </div>
+</header>
+
+<main class="priv">
+  <p class="kicker">✳ Transparência</p>
+  <h2>Privacidade e termos</h2>
+  <p class="lead">Esta página diz, sem jargão, o que a Jacoteca guarda sobre você, por quê,
+    por quanto tempo e como pedir para ver, corrigir ou apagar. Ela abre sem login — de
+    propósito: é para ser lida antes de entrar.</p>
+  <p class="meta">Versão 1 · 01/12/2026 · Lei 13.709/2018 (LGPD)</p>
+
+  <nav class="indice" aria-label="Índice">
+    <a href="#quem">Quem trata</a>
+    <a href="#dados">O que guardamos</a>
+    <a href="#nao">O que não guardamos</a>
+    <a href="#base">Base legal</a>
+    <a href="#definicoes">Definições salvas</a>
+    <a href="#terceiros">Compartilhamento</a>
+    <a href="#retencao">Retenção</a>
+    <a href="#direitos">Seus direitos</a>
+    <a href="#seguranca">Segurança</a>
+    <a href="#termos">Termos de uso</a>
+  </nav>
+
+  <section id="quem">
+    <h3><span class="num">01</span> Quem trata os seus dados</h3>
+    <p>A Jacoteca é o sistema de empréstimos do acervo da biblioteca escolar. Quem decide o
+      que é feito com os dados (<strong>controladora</strong>, na LGPD) é a escola, e a operação
+      do dia a dia é feita pela <strong>equipe da biblioteca</strong>.</p>
+    <p>Pedidos de titular, dúvidas e reclamações: <strong>equipe da biblioteca da escola</strong>
+      (presencialmente, no balcão). O e-mail institucional do encarregado de dados
+      (<em>DPO</em>) será publicado nesta página assim que a escola definir o canal — até lá,
+      o balcão é o caminho.</p>
+  </section>
+
+  <section id="dados">
+    <h3><span class="num">02</span> O que fica guardado</h3>
+    <p>Só o necessário para emprestar livro e devolver livro. Nada de cadastro: quem confirma
+      que você é você é a Secretaria Digital do Estado de São Paulo.</p>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Dado</th><th>Para quê</th><th>De onde vem</th></tr></thead>
+        <tbody>
+          <tr><td><b>RA</b> (registro do aluno)</td><td>identificar o leitor no login e no empréstimo</td><td>você digita; a SED confirma</td></tr>
+          <tr><td><b>Nome</b></td><td>achar a pessoa no balcão e nas listas de turma</td><td>SED, no primeiro login</td></tr>
+          <tr><td><b>Turma / série</b></td><td>organizar as listas por turma e turno</td><td>SED (declaração de matrícula)</td></tr>
+          <tr><td><b>Empréstimos</b>: livro, datas, status, renovações, recado do bibliotecário</td><td>controlar o acervo e os prazos</td><td>uso do site</td></tr>
+          <tr><td><b>Avaliações</b>: nota de 1 a 5 e comentário</td><td>prateleira de livros avaliados pelos alunos</td><td>você escreve, se quiser</td></tr>
+          <tr><td><b>Sessão</b>: código do login, guardado embaralhado (hash), validade 24 h</td><td>manter você logado entre abas</td><td>login</td></tr>
+          <tr><td><b>Registro de recusa de login</b>: RA + código de erro, sem senha</td><td>descobrir se o bloqueio é da SED ou do site</td><td>tentativa de login</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota"><b>A senha da Secretaria Digital nunca é gravada.</b> Ela é enviada uma vez
+      para a SED conferir e não fica no banco, em log, nem no navegador depois do login.</p>
+  </section>
+
+  <section id="nao">
+    <h3><span class="num">03</span> O que não guardamos</h3>
+    <ul>
+      <li><strong>Senha</strong> — nunca, nem embaralhada.</li>
+      <li><strong>CPF, e-mail e data de nascimento</strong> — a SED devolve esses campos, mas o
+        site não usa nenhum deles em nenhuma tela; por isso não são gravados.</li>
+      <li><strong>Localização, contatos do celular, foto, dados de saúde</strong> — não existem no sistema.</li>
+      <li><strong>Cookies de publicidade ou de terceiros para rastrear você</strong> — não existem.
+        Não há Google Analytics, pixel de rede social nem anúncio.</li>
+    </ul>
+  </section>
+
+  <section id="base">
+    <h3><span class="num">04</span> Por que é permitido tratar</h3>
+    <ul>
+      <li><strong>Executar o serviço de empréstimo</strong> que a escola presta a você
+        (LGPD art. 7º, V — execução de contrato ou procedimento preliminar). Sem RA, nome e
+        turma não há como entregar o livro e cobrar a devolução.</li>
+      <li><strong>Segurança do sistema</strong> — limite de tentativas de login e registro de
+        recusa, para impedir que alguém tente a conta de outra pessoa (art. 7º, IX — legítimo interesse).</li>
+      <li><strong>Obrigação legal e prestação de contas</strong> à Secretaria de Educação, quando
+        solicitada (art. 7º, II).</li>
+      <li><strong>Menores de idade</strong>: o uso é escolar e no melhor interesse do estudante
+        (art. 14). Não há cadastro aberto, perfil público, nem envio de dado para publicidade.</li>
+    </ul>
+  </section>
+
+  <section id="definicoes">
+    <h3><span class="num">05</span> Definições salvas no seu navegador</h3>
+    <p>O site guarda no próprio aparelho apenas o que faz ele funcionar. Isso não vai para
+      servidor nenhum de terceiro e some quando você limpa os dados do navegador.</p>
+    <div class="defs">
+      <h4>Neste navegador</h4>
+      <ul id="defsLista">
+        <li><span class="k">Tema (claro/escuro)</span><span class="v" id="defTema">—</span></li>
+        <li><span class="k">Sessão nesta aba</span><span class="v" id="defSessao">—</span></li>
+        <li><span class="k">Cookie de sessão</span><span class="v" id="defCookie">—</span></li>
+      </ul>
+      <div class="acoes">
+        <button class="btn" type="button" id="btnLimpar">Apagar definições salvas</button>
+        <span class="status" id="defStatus" role="status" aria-live="polite"></span>
+      </div>
+      <p class="nota" style="margin-bottom:0">Apagar as definições volta o tema para o padrão do
+        sistema e encerra a sessão nesta aba. Para sair da conta em definitivo, use
+        <b>Sair</b> dentro do site: isso revoga a sessão no servidor.</p>
+    </div>
+  </section>
+
+  <section id="terceiros">
+    <h3><span class="num">06</span> Quem mais participa</h3>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th>Serviço</th><th>O que ele recebe</th><th>Por quê</th></tr></thead>
+        <tbody>
+          <tr><td><b>Secretaria Digital (SED-SP)</b></td><td>RA e senha, no momento do login</td><td>é ela que confirma a credencial e informa nome/turma</td></tr>
+          <tr><td><b>Cloudflare</b></td><td>IP, dados técnicos da conexão e o desafio anti-robô (Turnstile)</td><td>publicar o site em HTTPS e barrar ataques/bots no login</td></tr>
+          <tr><td><b>Open Library / Google Books</b></td><td>título ou ISBN do livro buscado</td><td>buscar capa e nota pública do livro — <b>nenhum dado de aluno</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">As fontes do site são servidas pelo próprio domínio: nenhuma página chama o
+      Google Fonts, então o seu IP não é enviado ao Google só por abrir a Jacoteca.</p>
+  </section>
+
+  <section id="retencao">
+    <h3><span class="num">07</span> Por quanto tempo</h3>
+    <ul>
+      <li><strong>Sessão</strong>: 24 horas, ou até você sair / fechar o navegador.</li>
+      <li><strong>Empréstimos e devoluções</strong>: enquanto você estiver matriculado e pelo
+        tempo necessário à prestação de contas do acervo.</li>
+      <li><strong>Avaliações</strong>: até você apagar o comentário ou a biblioteca removê-lo.</li>
+      <li><strong>Registro de recusa de login</strong>: só na memória do servidor, minutos.</li>
+      <li><strong>Nome, RA e turma</strong>: saem do sistema quando o vínculo com a escola termina
+        e a biblioteca encerra o histórico do acervo.</li>
+    </ul>
+  </section>
+
+  <section id="direitos">
+    <h3><span class="num">08</span> Seus direitos (art. 18)</h3>
+    <p>Você (ou seu responsável, se você for menor de idade) pode pedir, a qualquer momento:</p>
+    <ul>
+      <li>confirmação de que tratamos seus dados e <strong>acesso</strong> a eles;</li>
+      <li><strong>correção</strong> de nome, turma ou qualquer dado errado;</li>
+      <li><strong>eliminação</strong> do que não precisa mais ser guardado (respeitando o
+        histórico de empréstimo que a escola é obrigada a manter);</li>
+      <li><strong>informação</strong> sobre com quem compartilhamos;</li>
+      <li><strong>portabilidade</strong> dos seus empréstimos e avaliações, em arquivo legível.</li>
+    </ul>
+    <p>O pedido é feito no balcão da biblioteca, com o RA. A resposta sai em até
+      <strong>15 dias</strong>. Se não ficar satisfeito, é possível reclamar à ANPD
+      (<a class="inline" href="https://www.gov.br/anpd/" target="_blank" rel="noopener noreferrer">gov.br/anpd</a>).</p>
+  </section>
+
+  <section id="seguranca">
+    <h3><span class="num">09</span> Como protegemos</h3>
+    <ul>
+      <li>Conexão sempre em <strong>HTTPS</strong>; o servidor do site não fica exposto direto na internet.</li>
+      <li><strong>Senha não é armazenada</strong>; o código de sessão fica embaralhado no banco.</li>
+      <li>Cookie de sessão é <code>HttpOnly</code> e <code>SameSite=Lax</code> — o JavaScript da
+        página não consegue lê-lo; ele morre quando o navegador fecha.</li>
+      <li>Limite de tentativas de login por RA e por IP, com bloqueio temporário.</li>
+      <li>O catálogo exige login: dado de aluno não fica em página pública e a API não entra em
+        cache do aplicativo instalado.</li>
+    </ul>
+    <p>Se houver incidente de segurança com risco relevante, os titulares afetados são avisados
+      e a ANPD é comunicada nos prazos da Resolução CD/ANPD nº 15/2024 (até 3 dias úteis).</p>
+  </section>
+
+  <section id="termos">
+    <h3><span class="num">10</span> Termos de uso</h3>
+    <ul>
+      <li>A Jacoteca é um serviço <strong>gratuito</strong>, oferecido pela biblioteca escolar
+        para consulta do acervo, solicitação e acompanhamento de empréstimos.</li>
+      <li>O acesso é <strong>pessoal e intransferível</strong>. Usar o RA de outra pessoa, ou
+        automatizar o acesso em nome de terceiros, é proibido e pode gerar bloqueio.</li>
+      <li>O prazo de devolução e o limite de livros são definidos pela biblioteca e aparecem na
+        sua área; atraso pode impedir novos empréstimos.</li>
+      <li>O catálogo depende da Secretaria Digital e da conexão da escola: pode ficar
+        indisponível por manutenção ou queda do serviço de terceiro.</li>
+      <li>Estes termos podem mudar; a data e a versão no topo desta página indicam a última
+        atualização. Mudança relevante é avisada no site.</li>
+      <li>Dúvida ou problema: fale com a biblioteca. Este documento não afasta os direitos que a
+        legislação brasileira (CDC e LGPD) garante a você.</li>
+    </ul>
+  </section>
+
+  <div class="acoes-fim">
+    <a class="btn primary" href="/">Voltar ao site</a>
+    <a class="btn" href="/acesso">Acesso por QR Code</a>
+  </div>
+</main>
+
+<footer>
+  <span>Jacoteca · Biblioteca Escolar</span>
+  <a class="foot-link" href="/acesso">Acesso por QR Code</a>
+  <a class="foot-link foot-lgpd" href="/privacidade">Privacidade e termos (LGPD)</a>
+  <span>Empréstimo mediante RA · Devolução com o bibliotecário</span>
+</footer>
+
+<script src="/privacidade.js?v=20261201-lgpd2"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jacoteca · apresentação</title>
+<link rel="icon" type="image/png" href="img/icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{overflow:auto}
+  .menu{max-width:1100px;margin:0 auto;padding:9vh 6vw}
+  .menu h1{font-size:5vw;margin-bottom:.4vh}
+  .menu .lead{margin-bottom:5vh}
+  .opcoes{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+  a.cartao{display:block;text-decoration:none;color:inherit;background:#fffdf7;border:1px solid rgba(18,22,29,.14);border-radius:16px;padding:2.4vw;transition:transform .15s ease,box-shadow .15s ease}
+  a.cartao:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(18,22,29,.14)}
+  a.cartao .num{font-family:var(--disp);font-size:.9vw;letter-spacing:.16em;text-transform:uppercase;color:var(--coral);font-weight:700}
+  a.cartao h2{font-size:2.1vw;margin:.8vh 0 .6vh}
+  a.cartao p{font-size:1vw;color:#4a463c;margin:0}
+  .dicas{margin-top:5vh;font-size:.95vw;color:var(--muted);line-height:1.7}
+  .dicas code{font-family:var(--mono);background:rgba(18,22,29,.06);padding:.15em .4em;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="menu">
+  <div class="marca" style="display:flex;align-items:center;gap:1vw;margin-bottom:1.4vh">
+    <div class="selo" style="width:2.6vw;height:2.6vw;font-size:1.2vw">J.</div>
+    <span class="kicker">Jacoteca · apresentação</span>
+  </div>
+  <h1>Duas partes,<br>dois públicos</h1>
+  <p class="lead">A parte 1 é para todo mundo (3 programam, 2 não). A parte 2 é o código, com uma faixa "em português" em cada slide para quem não programa acompanhar.</p>
+  <div class="opcoes">
+    <a class="cartao" href="1-plataforma.html">
+      <span class="num">parte 1 · 13 slides</span>
+      <h2>A plataforma</h2>
+      <p>Problema, login pela SED, catálogo, empréstimo, painel, segurança e o que falta.</p>
+    </a>
+    <a class="cartao" href="2-codigo.html">
+      <span class="num">parte 2 · 16 slides</span>
+      <h2>Por dentro do código</h2>
+      <p>Stack, rotas, autenticação, banco, transação, front, testes, deploy e dívidas técnicas.</p>
+    </a>
+  </div>
+  <div class="dicas">
+    Navegação: <code>→</code> / <code>espaço</code> avança, <code>←</code> volta, <code>Home</code>/<code>End</code> vão às pontas,
+    <code>f</code> tela cheia, <code>p</code> imprime em PDF (paisagem), <code>#7</code> na URL abre o slide 7 direto.<br>
+    <b>Toda foto amplia:</b> clique nela (Esc ou clique fora fecha) — serve para os prints do site e do VSCode.<br>
+    Editar: os slides da parte 2 saem de <code>_src/2-codigo.src.html</code> — o código dos slides é extraído
+    dos arquivos reais por <code>build.py</code>, não digitado à mão.
+  </div>
+</div>
+</body>
+</html>

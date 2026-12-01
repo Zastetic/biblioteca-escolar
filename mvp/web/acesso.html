@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acesso rápido · Jacoteca</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2d3ce8">
+<link rel="stylesheet" href="/fontes.css?v=20261201-lgpd2">
+<link rel="stylesheet" href="/estilo.css?v=20261201-app2">
+<link rel="stylesheet" href="/acesso.css?v=20261201-2">
+<script src="/tema.js?v=20261201-bar2"></script>
+</head>
+<body>
+
+<div class="ribbon">Secretaria de Educação · Acervo aberto · Devolução em até 14 dias</div>
+
+<header>
+  <a class="brand" href="/" style="text-decoration:none;color:inherit">
+    <div class="stamp" aria-label="Jacoteca">Jaco<br>teca</div>
+    <div>
+      <h1>Jacoteca</h1>
+      <div class="sub">Biblioteca escolar · empréstimos 2026</div>
+    </div>
+  </a>
+  <div class="regno">
+    <button class="theme-toggle" id="themeToggle" aria-label="Alternar modo claro/escuro"><span id="themeIcon">☾</span> <span id="themeLabel">Escuro</span></button>
+  </div>
+</header>
+
+<main class="acesso">
+  <section class="acesso-copy">
+    <p class="kicker">✳ Acesso rápido</p>
+    <h2>Conecte-se<br>em um instante</h2>
+
+    <p class="lead">Aponte a câmera. Acesse pelo QR Code.</p>
+    <p class="texto">Escaneie o código com a câmera do seu celular para abrir a Jacoteca no
+      endereço certo, sem digitar nada.</p>
+    <p class="destaque">✦ Rápido, simples e sem precisar digitar.</p>
+
+    <ol class="passos">
+      <li><strong>Abra a câmera</strong> do celular.</li>
+      <li><strong>Aponte para o código</strong> ao lado.</li>
+      <li><strong>Entre com RA e senha</strong> na tela que abrir.</li>
+    </ol>
+
+    <div class="acoes">
+      <button class="btn primary" id="btnImprimir" type="button">Imprimir cartaz</button>
+      <a class="btn" href="/">Abrir o site</a>
+    </div>
+  </section>
+
+  <section class="acesso-qr">
+    <div class="qr-card" id="qrCard">
+      <div class="qr-tag">✳ Escaneie para acessar</div>
+      <div class="qr-frame">
+        <div class="qr-box" id="qrBox" role="img" aria-label="QR Code de acesso à Jacoteca"></div>
+      </div>
+      <div class="qr-url" id="qrUrl">jacoteca.jaconias.uk</div>
+      <div class="qr-foot">Jacoteca · Biblioteca Escolar · 2026</div>
+    </div>
+    <p class="qr-hint" id="qrHint">Seu acesso: posicione a câmera do celular sobre o QR Code.</p>
+  </section>
+</main>
+
+<footer>
+  <span>Jacoteca · Biblioteca Escolar</span>
+  <span>Empréstimo mediante RA · Devolução com o bibliotecário</span>
+</footer>
+
+<script src="/vendor/qrcode.min.js"></script>
+<script src="/acesso.js?v=20261201-2"></script>
+</body>
+</html>

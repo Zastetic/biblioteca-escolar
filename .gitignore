@@ -21,3 +21,6 @@ Thumbs.db
 
 # log de monitor com RAs de alunos
 mvp/tools/*.log
+
+# APK do app Android (build TWA) — binário gerado, não vai para o repositório público
+mvp/downloads/

@@ -4,10 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jacoteca · Biblioteca Escolar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=20261028-serie-04">
-<script src="tema.js"></script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2d3ce8">
+<meta name="application-name" content="Jacoteca">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jacoteca">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<!-- Fontes do próprio site: nenhuma requisição ao Google Fonts (LGPD). -->
+<link rel="stylesheet" href="/fontes.css?v=20261201-lgpd2">
+<link rel="stylesheet" href="/estilo.css?v=20261201-app2">
+<script src="/tema.js?v=20261201-bar2"></script>
 </head>
 <body>
 
@@ -32,12 +42,16 @@
 
 <footer>
   <span>Jacoteca · Biblioteca Escolar</span>
+  <a class="foot-link" href="/acesso" data-recarga>Acesso por QR Code</a>
+  <a class="foot-link foot-lgpd" href="/privacidade" data-recarga>Privacidade e termos (LGPD)</a>
   <span>Empréstimo mediante RA · Devolução com o bibliotecário</span>
 </footer>
 
 <div id="toastZone"></div>
 
-<script src="api.js"></script>
-<script src="app.js?v=20261028-serie-04"></script>
+<script src="/api.js?v=20261201-cookie1"></script>
+<script src="/vendor/qrcode.min.js"></script>
+<script src="/app.js?v=20261201-lgpd2"></script>
+<script src="/pwa.js?v=20261201-app2"></script>
 </body>
 </html>

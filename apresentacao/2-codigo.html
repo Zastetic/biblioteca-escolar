@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jacoteca · Parte 2 — Por dentro do código</title>
+<link rel="icon" type="image/png" href="img/icone.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tema-escuro">
+<div class="deck">
+
+<!-- 1 ─ capa -->
+<section class="slide capa" data-title="Capa">
+  <div class="dotgrid"></div>
+  <div class="marca"><div class="selo">J.</div><span class="kicker">Parte 2 · por dentro do código</span></div>
+  <h1>Como isso<br>é feito</h1>
+  <p class="sub">As mesmas telas da parte 1 — agora com as peças abertas: rotas, banco, transações e testes.</p>
+  <div class="chips">
+    <span class="chip">para as 3 pessoas que programam</span>
+    <span class="chip">e com tradução embaixo para as outras 2</span>
+  </div>
+  <div class="foot"><span>Jacoteca — 25/11/2026</span><span>1 / 16</span></div>
+</section>
+
+<!-- 2 ─ o que muda -->
+<section class="slide" data-title="O que muda agora">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>como ler</span></div>
+  <h2>O combinado de leitura</h2>
+  <p class="lead">Cada slide tem uma faixa vermelha embaixo: <b>em português</b>, o mesmo assunto sem jargão. Quem programa lê o código; quem não programa lê a faixa.</p>
+  <div class="grid g3" style="margin-top:2vh">
+    <div class="card"><span class="num">o que é</span><h3>4 peças, sem invenção</h3><p>FastAPI, SQLite, HTML/CSS/JS puro e um túnel. Nenhum serviço pago, nenhum framework de moda.</p></div>
+    <div class="card"><span class="num">como funciona</span><h3>O caminho de um pedido</h3><p>Do clique no celular até a linha no banco: login, validação, transação e resposta.</p></div>
+    <div class="card"><span class="num">como se prova</span><h3>50 verificações automáticas</h3><p>Um roteiro que entra, pede, separa, entrega, devolve e tenta burlar — e confere cada passo.</p></div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>2 / 16</span></div>
+</section>
+
+<!-- 3 ─ stack -->
+<section class="slide" data-title="A stack">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>as peças</span></div>
+  <h2>A stack em quatro peças</h2>
+  <div class="grid g4">
+    <div class="card"><span class="num">servidor</span><h3>FastAPI (Python)</h3><p>Um arquivo de rotas, um de autenticação, um de banco. Sobe com <code>python server/main.py</code>.</p></div>
+    <div class="card"><span class="num">dados</span><h3>SQLite</h3><p>Um arquivo <code>biblioteca.db</code>. Sem servidor de banco para instalar, sem senha de banco. Backup = copiar o arquivo.</p></div>
+    <div class="card"><span class="num">tela</span><h3>HTML + CSS + JS puro</h3><p>Zero build, zero <code>npm install</code>. O navegador roda o que está escrito.</p></div>
+    <div class="card"><span class="num">porta de entrada</span><h3>Cloudflare Tunnel</h3><p>Publica o site em <code>jacoteca.jaconias.uk</code> sem abrir porta no roteador da escola.</p></div>
+  </div>
+  <p class="plain">Em português: nada de peça exótica. Se amanhã outra pessoa precisar assumir, o que ela vai encontrar é Python e HTML comuns — fácil de achar gente que saiba mexer.</p>
+  <div class="foot"><span>Jacoteca</span><span>3 / 16</span></div>
+</section>
+
+<!-- 4 ─ mapa do projeto (print do VSCode) -->
+<section class="slide" data-title="O mapa do projeto">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>o mapa do projeto</span></div>
+  <div class="split" style="grid-template-columns:1.5fr 1fr">
+    <div class="col" style="min-width:0">
+      <figure class="printbox"><img src="img/vscode-main.png" alt="Projeto aberto no VSCode"><figcaption>O projeto aberto no VSCode — print capturado hoje, com o arquivo <code>main.py</code> na rota de empréstimo.</figcaption></figure>
+    </div>
+    <div class="col">
+      <h2>Onde cada coisa mora</h2>
+      <table>
+        <tr><td><code>mvp/server/main.py</code></td><td>1.131 linhas — as rotas</td></tr>
+        <tr><td><code>mvp/server/sed_client.py</code></td><td>260 — conversa com a SED</td></tr>
+        <tr><td><code>mvp/server/auth.py</code></td><td>146 — token e bloqueio</td></tr>
+        <tr><td><code>mvp/server/db.py</code></td><td>334 — schema e seed</td></tr>
+        <tr><td><code>mvp/web/app.js</code></td><td>1.794 — todas as telas</td></tr>
+        <tr><td><code>mvp/web/estilo.css</code></td><td>934 — identidade visual</td></tr>
+        <tr><td><code>mvp/tests/</code></td><td>3 arquivos, 75 verificações</td></tr>
+      </table>
+      <p class="plain">Sete arquivos fazem o site quase todo. Não tem pasta escondida, não tem mágica: dá para abrir qualquer um e ler de cima a baixo.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>4 / 16</span></div>
+</section>
+
+<!-- 5 ─ sem framework -->
+<section class="slide" data-title="Por que sem React">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>decisões</span></div>
+  <h2>Por que sem framework</h2>
+  <div class="grid g3">
+    <div class="card"><span class="num">sem build</span><h3>Nada para compilar</h3><p>O que está no disco é o que roda. Deploy = copiar a pasta e reiniciar o serviço. Não existe "funciona na minha máquina".</p></div>
+    <div class="card"><span class="num">sem node_modules</span><h3>Zero dependência no front</h3><p>Sem pacote que quebra sozinho e sem atualização de segurança de terceiro. Menos superfície.</p></div>
+    <div class="card"><span class="num">o preço</span><h3>app.js é um arquivo grande</h3><p>1.794 linhas num só arquivo. Funciona, mas é a primeira coisa que eu quebraria em módulos se o time crescer.</p></div>
+  </div>
+  <p class="plain">Em português: o site foi feito com as peças mais simples que resolviam o problema. O custo dessa escolha está no slide das dívidas — um arquivo de tela grande demais.</p>
+  <div class="foot"><span>Jacoteca</span><span>5 / 16</span></div>
+</section>
+
+<!-- 6 ─ rotas -->
+<section class="slide" data-title="32 rotas">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>o backend</span></div>
+  <h2>32 rotas em 5 grupos</h2>
+  <table>
+    <tr><th>grupo</th><th>quantas</th><th>exemplos</th><th>quem pode</th></tr>
+    <tr><td><b>login</b></td><td>4</td><td><code>POST /api/auth/login</code>, <code>/logout</code>, <code>/me</code>, <code>/api/limites</code></td><td>todos</td></tr>
+    <tr><td><b>livros</b></td><td>9</td><td><code>GET /api/livros</code>, <code>buscar-isbn</code>, <code>ler-capa</code>, <code>/{id}/avaliacao</code></td><td>aluno lê e avalia · admin escreve</td></tr>
+    <tr><td><b>empréstimos</b></td><td>9</td><td><code>POST /api/emprestimos</code>, <code>/preparar</code>, <code>/retirar</code>, <code>/renovar</code>, <code>/devolver</code></td><td>aluno pede e renova · admin faz o balcão</td></tr>
+    <tr><td><b>admin</b></td><td>8</td><td><code>dashboard</code>, <code>relatorio</code>, <code>config</code>, <code>admins</code></td><td>só bibliotecário</td></tr>
+    <tr><td><b>público</b></td><td>2</td><td><code>GET /</code>, <code>GET /api/publico</code></td><td>qualquer visitante</td></tr>
+  </table>
+  <p class="plain">Em português: cada botão da tela corresponde a um endereço no servidor, e cada endereço sabe quem pode usar. O aluno não consegue chamar rota de bibliotecário nem forçando a mão.</p>
+  <div class="foot"><span>Jacoteca</span><span>6 / 16</span></div>
+</section>
+
+<!-- 7 ─ login no código -->
+<section class="slide" data-title="O login no código">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>autenticação</span></div>
+  <div class="split" style="grid-template-columns:1.55fr 1fr;align-items:start">
+    <div class="col" style="min-width:0">
+      <div class="codeblk"><div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>biblioteca_escolar › mvp/server/auth.py</span></div><div class="codeview"><div class="gutter">73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95</div><pre><span class="k">def</span><span class="w"> </span><span class="nf">gerar_token</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">ra</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="n">token</span> <span class="o">=</span> <span class="n">secrets</span><span class="o">.</span><span class="n">token_urlsafe</span><span class="p">(</span><span class="mi">32</span><span class="p">)</span>
+    <span class="n">token_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">expira</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M:%S"</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">TTL_MINUTOS</span> <span class="o">*</span> <span class="mi">60</span><span class="p">))</span>
+    <span class="c1"># purge de sessões velhas (expiradas/revogadas) pra tabela não crescer</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"DELETE FROM sessoes WHERE expira_em &lt; datetime('now') OR revogada_em IS NOT NULL"</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">"INSERT INTO sessoes (token_hash, ra, expira_em) VALUES (?, ?, ?)"</span><span class="p">,</span>
+        <span class="p">(</span><span class="n">token_hash</span><span class="p">,</span> <span class="n">ra</span><span class="p">,</span> <span class="n">expira</span><span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"token"</span><span class="p">:</span> <span class="n">token</span><span class="p">,</span> <span class="s2">"expira_em"</span><span class="p">:</span> <span class="n">expira</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">revogar_token</span><span class="p">(</span><span class="n">conn</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">token_hash</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">token</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">"UPDATE sessoes SET revogada_em = datetime('now') WHERE token_hash = ? AND revogada_em IS …</span>
+        <span class="p">(</span><span class="n">token_hash</span><span class="p">,),</span>
+    <span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+</pre></div></div><div class="caption-code">auth.py · linhas 73–95 · linhas longas encurtadas com …</div>
+    </div>
+    <div class="col">
+      <h2>Como o login funciona</h2>
+      <ul>
+        <li><b>Token não é JWT:</b> é um valor aleatório de 32 bytes. O banco guarda só o SHA-256 dele — vazar a tabela não entrega sessão.</li>
+        <li><b>Validade de 24h</b>, renovável pelo uso, e <code>revogada_em</code> derruba na hora em que o aluno sai.</li>
+        <li><b>Purga junto:</b> antes de criar um token novo, apaga sessões vencidas e revogadas — a tabela não cresce para sempre.</li>
+        <li><b>Rate limit por RA + IP</b> em <code>checar_rate_limit</code>: 8 falhas em 10 minutos bloqueiam, e o IP real vem do <code>CF-Connecting-IP</code> (atrás do túnel o socket é sempre 127.0.0.1).</li>
+      </ul>
+      <p class="plain">Em português: o crachá que o site dá depois do login é um papel com um código secreto. O banco guarda só a digital do papel — se alguém roubar o arquivo do banco, não consegue usar os crachás.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>7 / 16</span></div>
+</section>
+
+<!-- 8 ─ SED -->
+<section class="slide" data-title="Como fala com a SED">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>integração com a SED</span></div>
+  <h2>A conversa com a SED</h2>
+  <div class="flow">
+    <div class="step on"><small>1 · celular</small><strong>RA + senha</strong><p>O formulário manda para <code>/api/auth/login</code> com o token anti-bot.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>2 · servidor</small><strong>Turnstile + freio</strong><p>Confere o anti-bot da Cloudflare e o limite de tentativas antes de qualquer coisa.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>3 · SED</small><strong>LoginCompletoToken</strong><p>Chamada oficial com a chave de assinatura. A SED responde sim ou não.</p></div>
+    <div class="arrow">→</div>
+    <div class="step on"><small>4 · volta</small><strong>Nome e turma</strong><p>O site grava o espelho do aluno (nome, turma, série) e emite o token dele.</p></div>
+  </div>
+  <ul style="margin-top:1.4vh">
+    <li><b>Sem senha no banco:</b> a senha viaja, é conferida na SED e morre ali — o banco nunca recebe o texto.</li>
+    <li><b>Modo espelho:</b> a segunda chamada (Declaração de Matrícula) traz série e turno, que é o que aparece como etiqueta "3B" na tela.</li>
+    <li><b>Modo mock:</b> <code>SED_ENABLED=false</code> valida contra alunos de teste, para desenvolver sem rede. O site público roda com <code>true</code>.</li>
+  </ul>
+  <p class="plain">Em português: o site é o porteiro, a SED é o RH que confirma se o crachá é válido. O site nunca decide sozinho quem é aluno.</p>
+  <div class="foot"><span>Jacoteca</span><span>8 / 16</span></div>
+</section>
+
+<!-- 9 ─ banco -->
+<section class="slide" data-title="O banco">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>modelo de dados</span></div>
+  <div class="split" style="grid-template-columns:1.55fr 1fr">
+    <div class="col" style="min-width:0">
+      <div class="codeblk"><div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>biblioteca_escolar › mvp/server/db.py</span></div><div class="codeview"><div class="gutter">95
+96
+97
+98
+99
+100
+101
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116
+117
+118
+119
+120
+121</div><pre><span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">NOT</span> <span class="n">EXISTS</span> <span class="n">alunos</span> <span class="p">(</span>
+    <span class="n">ra</span>      <span class="n">TEXT</span> <span class="n">PRIMARY</span> <span class="n">KEY</span><span class="p">,</span>
+    <span class="n">nome</span>    <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">turma</span>   <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">cpf</span>     <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">email</span>   <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">nascimento</span> <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">senha_hash</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">criado_em</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="p">(</span><span class="n">datetime</span><span class="p">(</span><span class="s1">'now'</span><span class="p">))</span>
+<span class="p">);</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">NOT</span> <span class="n">EXISTS</span> <span class="n">admins</span> <span class="p">(</span>
+    <span class="n">ra</span> <span class="n">TEXT</span> <span class="n">PRIMARY</span> <span class="n">KEY</span> <span class="n">REFERENCES</span> <span class="n">alunos</span><span class="p">(</span><span class="n">ra</span><span class="p">)</span> <span class="n">ON</span> <span class="n">DELETE</span> <span class="n">CASCADE</span>
+<span class="p">);</span>
+<span class="n">CREATE</span> <span class="n">TABLE</span> <span class="n">IF</span> <span class="n">NOT</span> <span class="n">EXISTS</span> <span class="n">livros</span> <span class="p">(</span>
+    <span class="nb">id</span> <span class="n">INTEGER</span> <span class="n">PRIMARY</span> <span class="n">KEY</span> <span class="n">AUTOINCREMENT</span><span class="p">,</span>
+    <span class="n">titulo</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">autor</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">genero</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">ano</span> <span class="n">INTEGER</span><span class="p">,</span>
+    <span class="n">isbn</span> <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">cor</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span><span class="p">,</span>
+    <span class="n">capa_url</span> <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">sinopse</span> <span class="n">TEXT</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">nota_media</span> <span class="n">REAL</span><span class="p">,</span>
+    <span class="n">nota_qtd</span> <span class="n">INTEGER</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">nota_fonte</span> <span class="n">TEXT</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="s1">''</span><span class="p">,</span>
+    <span class="n">total_exemplares</span> <span class="n">INTEGER</span> <span class="n">NOT</span> <span class="n">NULL</span> <span class="n">DEFAULT</span> <span class="mi">1</span> <span class="n">CHECK</span> <span class="p">(</span><span class="n">total_exemplares</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">),</span>
+</pre></div></div><div class="caption-code">db.py · linhas 95–121</div>
+    </div>
+    <div class="col">
+      <h2>Seis tabelas no banco</h2>
+      <ul>
+        <li><b>alunos</b> — espelho da SED (nome, turma, série) + dados opcionais</li>
+        <li><b>livros</b> — acervo, com <code>total_exemplares</code> e <code>disponiveis</code> (com <code>CHECK</code>)</li>
+        <li><b>emprestimos</b> — livro + aluno + status + datas, índices por aluno e por livro</li>
+        <li><b>sessoes</b> — hash do token, dono e prazo</li>
+        <li><b>admins</b> — quem é bibliotecário (a lista é o que separa aluno de admin)</li>
+        <li><b>configuracoes</b> — limites e prazos sem precisar de deploy</li>
+      </ul>
+      <p class="plain">Em português: seis caixas de papel interligadas. "Livro" não sabe da "sessão"; "empréstimo" aponta para um livro e para um aluno — é isso que impede empréstimo órfão.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>9 / 16</span></div>
+</section>
+
+<!-- 10 ─ transação -->
+<section class="slide" data-title="Empréstimo atômico">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>concorrência</span></div>
+  <div class="split" style="grid-template-columns:1.55fr 1fr">
+    <div class="col" style="min-width:0">
+      <div class="codeblk"><div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>biblioteca_escolar › mvp/server/main.py</span></div><div class="codeview"><div class="gutter">501
+502
+503
+504
+505
+506
+507
+508
+509
+510
+511
+512
+513
+514
+515
+516
+517
+518
+519
+520
+521
+522</div><pre><span class="w">    </span><span class="sd">"""Busca dados por ISBN em fontes bibliográficas, sem geração de texto."""</span>
+    <span class="n">isbn</span> <span class="o">=</span> <span class="n">book_catalog</span><span class="o">.</span><span class="n">normalize_isbn</span><span class="p">(</span><span class="n">isbn</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isbn</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"ISBN inválido. Confira os dígitos."</span><span class="p">)</span>
+    <span class="n">identificacao</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"titulo"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"autor"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">"isbn"</span><span class="p">:</span> <span class="n">isbn</span><span class="p">}</span>
+    <span class="n">matches</span><span class="p">,</span> <span class="n">provedores</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_in_threadpool</span><span class="p">(</span><span class="n">book_catalog</span><span class="o">.</span><span class="n">search_catalogs</span><span class="p">,</span> <span class="n">identificacao</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">_resposta_catalogo</span><span class="p">(</span><span class="n">identificacao</span><span class="p">,</span> <span class="n">matches</span><span class="p">,</span> <span class="n">provedores</span><span class="p">)</span>
+
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/api/livros/ler-capa"</span><span class="p">)</span>
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">ler_capa</span><span class="p">(</span><span class="n">file</span><span class="p">:</span> <span class="n">UploadFile</span> <span class="o">=</span> <span class="n">File</span><span class="p">(</span><span class="o">...</span><span class="p">),</span> <span class="n">user</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">Depends</span><span class="p">(</span><span class="n">auth</span><span class="o">.</span><span class="n">require_admin</span><span class="p">)):</span>
+<span class="w">    </span><span class="sd">"""Usa visão somente para OCR; os dados preenchidos vêm dos catálogos."""</span>
+    <span class="n">tipos</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"image/jpeg"</span><span class="p">:</span> <span class="p">(</span><span class="s2">".jpg"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\xff\xd8\xff</span><span class="s2">"</span><span class="p">),</span> <span class="s2">"image/png"</span><span class="p">:</span> <span class="p">(</span><span class="s2">".png"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"</span><span class="se">\x89</span><span class="s2">PNG</span><span class="se">\r\n\x1a\n</span><span class="s2">"</span><span class="p">)}</span>
+    <span class="n">content_type</span> <span class="o">=</span> <span class="p">(</span><span class="n">file</span><span class="o">.</span><span class="n">content_type</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">content_type</span> <span class="o">==</span> <span class="s2">"image/webp"</span><span class="p">:</span>
+        <span class="n">tipo</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".webp"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"RIFF"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">tipo</span> <span class="o">=</span> <span class="n">tipos</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">content_type</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">tipo</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s2">"Envie uma imagem JPG, PNG ou WebP."</span><span class="p">)</span>
+
+    <span class="n">dados</span> <span class="o">=</span> <span class="k">await</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div></div><div class="caption-code">main.py · linhas 501–522</div>
+    </div>
+    <div class="col">
+      <h2>Empréstimo sem furar o estoque</h2>
+      <ul>
+        <li><b>Checagens antes:</b> limite de 2 pedidos aguardando, 3 livros em casa, exemplar disponível, "você já pediu esse".</li>
+        <li><b><code>BEGIN IMMEDIATE</code></b> trava a escrita antes de ler o estoque — a segunda requisição espera a primeira terminar.</li>
+        <li><b>Decremento e insert na mesma transação:</b> ou tudo acontece, ou nada acontece (<code>rollback</code> no erro).</li>
+        <li><b>Sem overbooking:</b> o último exemplar vai para quem chegar primeiro, e a outra tela recebe 400 "todos os exemplares estão emprestados".</li>
+      </ul>
+      <p class="plain">Em português: é a fila do caixa. Se dois pegam o mesmo pão ao mesmo tempo, o segundo ouve "acabou" — e não fica um pão prometido para dois.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>10 / 16</span></div>
+</section>
+
+<!-- 11 ─ front -->
+<section class="slide" data-title="O front">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>o front</span></div>
+  <div class="split" style="grid-template-columns:1.55fr 1fr">
+    <div class="col" style="min-width:0">
+      <div class="codeblk"><div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>biblioteca_escolar › mvp/web/app.js</span></div><div class="codeview"><div class="gutter">586
+587
+588
+589
+590
+591
+592
+593
+594
+595
+596
+597
+598
+599
+600
+601
+602
+603
+604
+605
+606</div><pre><span class="w">    </span><span class="kd">function</span><span class="w"> </span><span class="nx">prateleira</span><span class="p">(</span><span class="nx">titulo</span><span class="p">,</span><span class="w"> </span><span class="nx">sub</span><span class="p">,</span><span class="w"> </span><span class="nx">lista</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nx">lista</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="nx">lista</span><span class="p">.</span><span class="nx">length</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="sb">`&lt;section class="prateleira" aria-label="</span><span class="si">${</span><span class="nx">esc</span><span class="p">(</span><span class="nx">titulo</span><span class="p">)</span><span class="si">}</span><span class="sb">"&gt;</span>
+<span class="sb">        &lt;div class="prateleira-head"&gt;</span>
+<span class="sb">          &lt;div&gt;</span>
+<span class="sb">            &lt;h3&gt;</span><span class="si">${</span><span class="nx">esc</span><span class="p">(</span><span class="nx">titulo</span><span class="p">)</span><span class="si">}</span><span class="sb">&lt;/h3&gt;</span>
+<span class="sb">            </span><span class="si">${</span><span class="nx">sub</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="sb">`&lt;div class="prateleira-sub"&gt;</span><span class="si">${</span><span class="nx">esc</span><span class="p">(</span><span class="nx">sub</span><span class="p">)</span><span class="si">}</span><span class="sb">&lt;/div&gt;`</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">""</span><span class="si">}</span>
+<span class="sb">          &lt;/div&gt;</span>
+<span class="sb">          &lt;div class="prateleira-setas"&gt;</span>
+<span class="sb">            &lt;button type="button" class="seta" data-dir="-1" aria-label="Ver anteriores"&gt;‹&lt;/button&gt;</span>
+<span class="sb">            &lt;button type="button" class="seta" data-dir="1" aria-label="Ver próximos"&gt;›&lt;/button&gt;</span>
+<span class="sb">          &lt;/div&gt;</span>
+<span class="sb">        &lt;/div&gt;</span>
+<span class="sb">        &lt;div class="trilho"&gt;</span><span class="si">${</span><span class="nx">lista</span><span class="p">.</span><span class="nx">map</span><span class="p">(</span><span class="nx">l</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">cardHtml</span><span class="p">(</span><span class="nx">l</span><span class="p">,</span><span class="w"> </span><span class="s2">"sm"</span><span class="p">)).</span><span class="nx">join</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span><span class="si">}</span><span class="sb">&lt;/div&gt;</span>
+<span class="sb">      &lt;/section&gt;`</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kd">function</span><span class="w"> </span><span class="nx">renderPagina</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">totalPaginas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">max</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="nb">Math</span><span class="p">.</span><span class="nx">ceil</span><span class="p">(</span><span class="nx">todos</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nx">POR_PAGINA</span><span class="p">));</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">pagina</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="nx">totalPaginas</span><span class="p">)</span><span class="w"> </span><span class="nx">pagina</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">totalPaginas</span><span class="p">;</span>
+<span class="w">      </span><span class="kd">const</span><span class="w"> </span><span class="nx">inicio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">pagina</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mf">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">POR_PAGINA</span><span class="p">;</span>
+</pre></div></div><div class="caption-code">app.js · linhas 586–606</div>
+    </div>
+    <div class="col">
+      <h2>A tela em JS puro</h2>
+      <ul>
+        <li><b>Cada tela tem sua função de carga</b> (<code>carregarPrateleiras</code>, <code>carregar</code>, <code>carregarAdmins</code>) que busca a API e desenha.</li>
+        <li><b>Uma camada só de API</b> (<code>api.js</code>): todo <code>fetch</code> passa por ali, com o token e o tratamento de erro 401.</li>
+        <li><b>DOM direto:</b> <code>innerHTML</code> montado a partir de template, evento colado logo depois — sem estado global escondido.</li>
+        <li><b>O que dá errado</b> aparece em <code>toast</code> com a mensagem do servidor, não em <code>alert</code> genérico.</li>
+      </ul>
+      <p class="plain">Em português: cada seção da tela tem um "pedreiro" responsável. Se a prateleira de novidades não carrega, o problema está numa função só — não no site inteiro.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>11 / 16</span></div>
+</section>
+
+<!-- 12 ─ testes -->
+<section class="slide" data-title="Os testes">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>prova</span></div>
+  <div class="split" style="grid-template-columns:1fr 1fr">
+    <div class="col">
+      <h2>75 verificações automáticas</h2>
+      <div class="codeblk">
+        <div class="codebar"><i class="dot r"></i><i class="dot y"></i><i class="dot g"></i><span>terminal · tests/test_api.py</span></div>
+        <div class="codeview"><pre>$ TEST_BASE=http://127.0.0.1:8299 ./venv/bin/python tests/test_api.py
+== 1. Autenticação ==
+  <span class="t">PASS</span>  login aluno ok (200)
+  <span class="t">PASS</span>  login admin ok (200, is_admin)
+  <span class="t">PASS</span>  login senha errada (401)
+  <span class="t">PASS</span>  livros sem token (401)
+== 6. Preparo e retirada (admin) ==
+  <span class="t">PASS</span>  aluno tenta preparar (403)
+  <span class="t">PASS</span>  admin prepara (200, pronto)
+  <span class="t">PASS</span>  admin registra retirada (200, ativo + prevista)
+== 8. Expiração automática ==
+  <span class="t">PASS</span>  solicitação vencida vira expirada
+== 14. Renovação ==
+  <span class="t">PASS</span>  renova o próprio empréstimo (200, nova data)
+  <span class="t">PASS</span>  segunda renovação bloqueada (400)
+== 15. Feedback do bibliotecário ==
+  <span class="t">PASS</span>  aluno vê o recado
+== 16. Avaliação dos alunos ==
+  <span class="t">PASS</span>  reavaliar substitui (1 avaliação, nota 3)
+
+<span class="f">75 passaram, 0 falharam</span></pre></div>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin-top:0"><b>O que a suíte cobre</b> — não é teste de fumaça raso: é o fluxo inteiro, incluindo as tentativas de burlar.</p>
+      <ul>
+        <li>login certo, senha errada, token revogado, livro sem token</li>
+        <li>aluno tentando rota de admin (403), admin removendo a si mesmo (400)</li>
+        <li>limites de pendentes e ativos, livro esgotado, livro repetido</li>
+        <li>expiração automática do pedido não retirado, exemplar liberado</li>
+        <li>rate limit: 8 falhas → 429 na seguinte</li>
+        <li>renovação (limite, atraso, empréstimo alheio), recado e avaliação (inclusive reavaliar)</li>
+      </ul>
+      <p class="plain">Em português: existe um roteiro que "usa" a biblioteca como aluno e como bibliotecário e confere cada resposta. Se alguém mexer e quebrar uma regra, o roteiro acusa antes de chegar no aluno.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>12 / 16</span></div>
+</section>
+
+<!-- 13 ─ prints do VSCode -->
+<section class="slide" data-title="Prints do VSCode">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>o dia a dia</span></div>
+  <h2>Prints do VSCode</h2>
+  <div class="grid g2" style="gap:1.6vw">
+    <figure class="printbox"><img src="img/crop-auth.png" alt="auth.py no VSCode"><figcaption>auth.py — token, hash SHA-256 e bloqueio por tentativas</figcaption></figure>
+    <figure class="printbox"><img src="img/crop-main.png" alt="main.py no VSCode"><figcaption>main.py — checagem de limites antes de reservar o exemplar</figcaption></figure>
+  </div>
+  <p class="plain">Em português: essas duas imagens foram tiradas agora, do projeto de verdade aberto no editor. É a mesma tela que aparece quando alguém for dar manutenção.</p>
+  <div class="foot"><span>Jacoteca</span><span>13 / 16</span></div>
+</section>
+
+<!-- 14 ─ deploy -->
+<section class="slide" data-title="Deploy">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>onde roda</span></div>
+  <h2>Dois serviços e um túnel</h2>
+  <div class="split" style="grid-template-columns:1.1fr 1fr">
+    <div class="col">
+      <table>
+        <tr><th>peça</th><th>o que faz</th></tr>
+        <tr><td><code>biblioteca-server.service</code></td><td>roda o <code>run.sh</code> (venv + <code>.env</code>) na porta 8123, <code>Restart=always</code></td></tr>
+        <tr><td><code>biblioteca-tunnel.service</code></td><td>conector Cloudflare do túnel dedicado <code>library</code>, <code>--protocol http2</code></td></tr>
+        <tr><td>Cloudflare</td><td>termina o HTTPS e entrega <code>jacoteca.jaconias.uk</code> → 127.0.0.1:8123</td></tr>
+      </table>
+      <ul style="margin-top:1.6vh">
+        <li><b>Sobe sozinho no boot</b> (<code>Linger=yes</code>): cai a luz, volta com o site no ar.</li>
+        <li><b>Atualizar</b> = <code>git pull</code> + <code>systemctl --user restart biblioteca-server</code>. Sem etapa de build.</li>
+        <li><b>Sem porta aberta</b> no roteador: o tráfego sai do computador para a Cloudflare, não entra.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="card">
+        <span class="num">no ar hoje</span>
+        <h3>jacoteca.jaconias.uk</h3>
+        <p>Responde <code>200</code> com o site, login pela SED real e o acervo carregado. O <code>.env</code> com a chave da SED fica fora do Git — o repositório é público, os segredos não.</p>
+      </div>
+      <p class="plain" style="margin-top:2vh">Em português: o site mora num computador comum, atrás de um túnel. Quem entra digita o endereço e chega — sem VPN, sem instalar nada.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Jacoteca</span><span>14 / 16</span></div>
+</section>
+
+<!-- 15 ─ números -->
+<section class="slide" data-title="Números">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>tamanho do bicho</span></div>
+  <h2>O projeto em números</h2>
+  <div class="grid g4" style="gap:1.2vw">
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">5.613</h3><p>linhas de código no app (sem venv, capas e protótipos)</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">32</h3><p>rotas de API, em 5 grupos</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">75</h3><p>verificações automáticas, 75 passando</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">6</h3><p>tabelas no banco SQLite</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">19</h3><p>commits no histórico</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">9</h3><p>telas capturadas para esta apresentação</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">2</h3><p>serviços systemd (site + túnel)</p></div>
+    <div class="card"><h3 style="font-size:2.6vw;margin:0">0</h3><p>dependências de front-end para instalar</p></div>
+  </div>
+  <p class="plain">Em português: é um sistema pequeno de propósito. Pequeno o suficiente para uma pessoa manter, grande o suficiente para rodar a biblioteca de uma escola.</p>
+  <div class="foot"><span>Jacoteca</span><span>15 / 16</span></div>
+</section>
+
+<!-- 16 ─ dívidas -->
+<section class="slide" data-title="Dívidas técnicas">
+  <div class="head"><span><b>Parte 2</b> · o código</span><span>honestidade</span></div>
+  <h2>Dívidas técnicas e próximos passos</h2>
+  <div class="grid g2" style="gap:1.4vw">
+    <div class="card" style="border-color:rgba(255,91,69,.4)">
+      <h3 style="color:var(--coral)">Dívidas conhecidas</h3>
+      <p style="font-size:.98vw;line-height:1.6">
+        <b>app.js monolítico</b> (1.794 linhas) · <b>sem CI</b>: os 75 testes são rodados à mão ·
+        <b>SQLite é um escritor só</b> — ok para uma escola, não para dez ·
+        <b>rate limit em memória</b>: reiniciar o serviço zera os bloqueios ·
+        <b>salt do hash fixo no código</b> (deveria vir do ambiente) ·
+        <b>doc de 36 mil caracteres</b> que já pede índice.
+      </p>
+    </div>
+    <div class="card" style="border-color:rgba(201,242,76,.45)">
+      <h3>Próxima semana, se fosse minha</h3>
+      <p style="font-size:.98vw;line-height:1.6">
+        1. <b>CI</b> rodando os 50 testes a cada push (GitHub Actions) ·
+        2. <b>quebrar app.js</b> em módulos por tela ·
+        3. <b>fila de reserva</b> para livro esgotado ·
+        4. <b>multa e prazo</b> configuráveis — depende de decisão da escola ·
+        5. <b>teste com uma turma real</b> e medir o tempo de balcão antes/depois.
+      </p>
+    </div>
+  </div>
+  <p class="lead" style="font-size:1.25vw;margin-top:1.6vh"><b>Para fechar:</b> a parte 1 mostrou o que o site resolve; esta mostrou como ele é feito e onde ainda está frágil. Perguntas — e as três pessoas de código podem pedir qualquer arquivo aberto.</p>
+  <div class="foot"><span>Jacoteca — obrigado</span><span>16 / 16</span></div>
+</section>
+
+</div>
+<div class="bar"></div>
+<script src="deck.js"></script>
+</body>
+</html>

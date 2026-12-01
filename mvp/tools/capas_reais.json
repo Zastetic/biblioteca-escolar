@@ -1,0 +1,926 @@
+[
+ {
+  "id": 8,
+  "titulo": "1984",
+  "autor": "George Orwell",
+  "capa_atual": "capas/digital-008.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/15281890-L.jpg",
+  "match": "1984",
+  "match_autores": [
+   "George Orwell"
+  ],
+  "nota": 1.0,
+  "ano": "",
+  "editora": "Wildside Press",
+  "tamanho": [
+   375,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/008.jpg"
+ },
+ {
+  "id": 88,
+  "titulo": "3x Amazônia",
+  "autor": "Tiago de Melo Andrade",
+  "capa_atual": "capas/digital-088.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 46,
+  "titulo": "50 Poemas",
+  "autor": "Mário de Andrade",
+  "capa_atual": "capas/digital-046.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 63,
+  "titulo": "A cachoeira de Paulo-Afonso",
+  "autor": "Castro Alves",
+  "capa_atual": "capas/digital-063.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 42,
+  "titulo": "A Causa Secreta em Quadrinhos",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-042.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 33,
+  "titulo": "A Culpa É das Estrelas",
+  "autor": "John Green",
+  "capa_atual": "capas/digital-033.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 97,
+  "titulo": "A Descoberta do Amor em Versos",
+  "autor": "",
+  "capa_atual": "capas/digital-097.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 17,
+  "titulo": "A Hora da Estrela",
+  "autor": "Clarice Lispector",
+  "capa_atual": "capas/digital-017.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/650866-L.jpg",
+  "match": "A Hora da Estrela",
+  "match_autores": [
+   "Clarice Lispector"
+  ],
+  "nota": 1.0,
+  "ano": "1977",
+  "editora": "Norton & Company Limited, W. W.",
+  "tamanho": [
+   314,
+   475
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/017.jpg"
+ },
+ {
+  "id": 11,
+  "titulo": "A Menina que Roubava Livros",
+  "autor": "Markus Zusak",
+  "capa_atual": "capas/digital-011.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 103,
+  "titulo": "A odalisca e o elefante",
+  "autor": "Pauline Alphen",
+  "capa_atual": "capas/digital-103.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12370587-L.jpg",
+  "match": "A odalisca e o elefante - Nova edicao",
+  "match_autores": [
+   "Pauline Alphen"
+  ],
+  "nota": 0.714,
+  "ano": "2019",
+  "editora": "",
+  "tamanho": [
+   368,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/103.jpg"
+ },
+ {
+  "id": 93,
+  "titulo": "A Vida no Limite: A ciência da sobrevivência",
+  "autor": "Frances Ashcroft",
+  "capa_atual": "capas/digital-093.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 71,
+  "titulo": "Adinkra, Meu Pai...",
+  "autor": "Joaquim de Almeida",
+  "capa_atual": "capas/digital-071.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 75,
+  "titulo": "Akissi: O Ataque dos Gatos",
+  "autor": "Marguerite Abouet",
+  "capa_atual": "capas/digital-075.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 57,
+  "titulo": "Alguma poesia",
+  "autor": "Carlos Drummond de Andrade",
+  "capa_atual": "capas/digital-057.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12864352-L.jpg",
+  "match": "Alguma poesia",
+  "match_autores": [
+   "Carlos Drummond de Andrade"
+  ],
+  "nota": 1.06,
+  "ano": "2001",
+  "editora": "Record",
+  "tamanho": [
+   295,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/057.jpg"
+ },
+ {
+  "id": 59,
+  "titulo": "Antologia poética",
+  "autor": "Carlos Drummond de Andrade",
+  "capa_atual": "capas/digital-059.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/13180333-L.jpg",
+  "match": "Antologia poética",
+  "match_autores": [
+   "Carlos Drummond de Andrade"
+  ],
+  "nota": 1.06,
+  "ano": "2012",
+  "editora": "Companhia das Letras",
+  "tamanho": [
+   327,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/059.jpg"
+ },
+ {
+  "id": 49,
+  "titulo": "Bazar do folclore",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-049.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 77,
+  "titulo": "Chega de saudade",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-077.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 83,
+  "titulo": "Chá das cinco",
+  "autor": "Lino de Albergaria",
+  "capa_atual": "capas/digital-083.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 54,
+  "titulo": "Claro Enigma",
+  "autor": "Carlos Drummond de Andrade",
+  "capa_atual": "capas/digital-054.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12287887-L.jpg",
+  "match": "Claro enigma",
+  "match_autores": [
+   "Carlos Drummond de Andrade"
+  ],
+  "nota": 1.06,
+  "ano": "2012",
+  "editora": "Companhia das Letras",
+  "tamanho": [
+   328,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/054.jpg"
+ },
+ {
+  "id": 81,
+  "titulo": "Cultura Da Terra",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-081.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12062702-L.jpg",
+  "match": "Cultura Da Terra",
+  "match_autores": [
+   "Ricardo Azevedo"
+  ],
+  "nota": 1.0,
+  "ano": "2008",
+  "editora": "MODERNA (PARADIDATICOS)",
+  "tamanho": [
+   427,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/081.jpg"
+ },
+ {
+  "id": 82,
+  "titulo": "Cultura da Terra: o Livro de Folclore da Cargill",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-082.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 69,
+  "titulo": "Da Montanha ao Mar",
+  "autor": "Pierre Avérous",
+  "capa_atual": "capas/digital-069.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 72,
+  "titulo": "Divina Comédia em quadrinhos",
+  "autor": "Piero Camporesi Dieter Alighieri Gustavo Duarte Rodrigo Naves Márcio Campos",
+  "capa_atual": "capas/digital-072.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 1,
+  "titulo": "Dom Casmurro",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-001.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/647501-L.jpg",
+  "match": "Dom Casmurro",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.0,
+  "ano": "1899",
+  "editora": "H. Garnier",
+  "tamanho": [
+   333,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/001.jpg"
+ },
+ {
+  "id": 68,
+  "titulo": "Dom Casmurro",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-068.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/647501-L.jpg",
+  "match": "Dom Casmurro",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.0,
+  "ano": "1899",
+  "editora": "H. Garnier",
+  "tamanho": [
+   333,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/068.jpg"
+ },
+ {
+  "id": 38,
+  "titulo": "Duna",
+  "autor": "Frank Herbert",
+  "capa_atual": "capas/digital-038.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 4,
+  "titulo": "Harry Potter e a Pedra Filosofal",
+  "autor": "J.K. Rowling",
+  "capa_atual": "capas/digital-004.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 40,
+  "titulo": "Helena",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-040.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/15143007-L.jpg",
+  "match": "Helena",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.06,
+  "ano": "1998",
+  "editora": "Editora Moderna",
+  "tamanho": [
+   327,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/040.jpg"
+ },
+ {
+  "id": 67,
+  "titulo": "Histórias de (In)tolerância",
+  "autor": "Guila Azevedo",
+  "capa_atual": "capas/digital-067.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 86,
+  "titulo": "Histórias de Antigamente",
+  "autor": "Patrícia Auerbach",
+  "capa_atual": "capas/digital-086.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 89,
+  "titulo": "Iaiá Garcia",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-089.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 79,
+  "titulo": "Inventário de Segredos",
+  "autor": "Socorro Acioli",
+  "capa_atual": "capas/digital-079.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 44,
+  "titulo": "Lira Dos Vinte Anos",
+  "autor": "Álvares de Azevedo",
+  "capa_atual": "capas/digital-044.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12456664-L.jpg",
+  "match": "Lira dos vinte anos",
+  "match_autores": [
+   "Manuel Antônio Alvares de Azevedo"
+  ],
+  "nota": 1.06,
+  "ano": "2002",
+  "editora": "Martin Claret",
+  "tamanho": [
+   312,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/044.jpg"
+ },
+ {
+  "id": 108,
+  "titulo": "Literatura Comentada",
+  "autor": "Mário de Andrade",
+  "capa_atual": "capas/digital-108.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 61,
+  "titulo": "Lucíola",
+  "autor": "José de Alencar",
+  "capa_atual": "capas/digital-061.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 62,
+  "titulo": "Macunaíma em Quadrinhos",
+  "autor": "Mário de Andrade",
+  "capa_atual": "capas/digital-062.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 94,
+  "titulo": "Manual do Defensor do Planeta",
+  "autor": "João Alegria Rodrigo Medeiros",
+  "capa_atual": "capas/digital-094.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 99,
+  "titulo": "Manuel, Felisberto e o peixe prateado de Borges",
+  "autor": "Leusa Araujo",
+  "capa_atual": "capas/digital-099.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 45,
+  "titulo": "Memorial de Aires",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-045.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 109,
+  "titulo": "Memórias Póstumas de Brás Cubas",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-109.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12370894-L.jpg",
+  "match": "Memórias Póstumas de Brás Cubas",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.06,
+  "ano": "1957",
+  "editora": "Penguin",
+  "tamanho": [
+   324,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/109.jpg"
+ },
+ {
+  "id": 50,
+  "titulo": "Memórias Póstumas de Brás Cubas em Cordel",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-050.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 70,
+  "titulo": "No meio da noite escura tem um pé de maravilha!",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-070.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/13904253-L.jpg",
+  "match": "No meio da noite escura tem um pé de maravilha!",
+  "match_autores": [
+   "Ricardo Azevedo"
+  ],
+  "nota": 1.06,
+  "ano": "2002",
+  "editora": "Editora Atica",
+  "tamanho": [
+   417,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/070.jpg"
+ },
+ {
+  "id": 106,
+  "titulo": "Não Pararei de Gritar: Poemas Reunidos",
+  "autor": "Carlos de Assumpção",
+  "capa_atual": "capas/digital-106.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 43,
+  "titulo": "O Alienista",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-043.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/647504-L.jpg",
+  "match": "O Alienista",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.06,
+  "ano": "1981",
+  "editora": "Hackett Publishing",
+  "tamanho": [
+   333,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/043.jpg"
+ },
+ {
+  "id": 47,
+  "titulo": "O Alienista",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-047.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/647504-L.jpg",
+  "match": "O Alienista",
+  "match_autores": [
+   "Machado de Assis"
+  ],
+  "nota": 1.06,
+  "ano": "1981",
+  "editora": "Hackett Publishing",
+  "tamanho": [
+   333,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/047.jpg"
+ },
+ {
+  "id": 51,
+  "titulo": "O Baú do Tio Quim",
+  "autor": "Luiz Antônio Aguiar",
+  "capa_atual": "capas/digital-051.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 48,
+  "titulo": "O canário e o Manequim",
+  "autor": "Walmir Ayala",
+  "capa_atual": "capas/digital-048.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 80,
+  "titulo": "O Capeta Carybé",
+  "autor": "Jorge Amado",
+  "capa_atual": "capas/digital-080.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 105,
+  "titulo": "O caso da borboleta Atíria",
+  "autor": "Lúcia Machado de Almeida",
+  "capa_atual": "capas/digital-105.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 52,
+  "titulo": "O Cavaleiro das Palavras",
+  "autor": "Luiz Antonio Aguiar",
+  "capa_atual": "capas/digital-052.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 2,
+  "titulo": "O Cortiço",
+  "autor": "Aluísio Azevedo",
+  "capa_atual": "capas/digital-002.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/10792439-L.jpg",
+  "match": "O cortiço",
+  "match_autores": [
+   "Aluísio Azevedo"
+  ],
+  "nota": 1.06,
+  "ano": "1948",
+  "editora": "Z. Valverde",
+  "tamanho": [
+   263,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/002.jpg"
+ },
+ {
+  "id": 65,
+  "titulo": "O ermitão da gloria",
+  "autor": "José de Alencar",
+  "capa_atual": "capas/digital-065.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 104,
+  "titulo": "O Escaravelho do Diabo",
+  "autor": "Lúcia Machado de Almeida",
+  "capa_atual": "capas/digital-104.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/10843726-L.jpg",
+  "match": "O Escaravelho Do Diabo",
+  "match_autores": [
+   "LUCIA MACHADO DE ALMEIDA"
+  ],
+  "nota": 1.0,
+  "ano": "2002",
+  "editora": "ATICA",
+  "tamanho": [
+   329,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/104.jpg"
+ },
+ {
+  "id": 64,
+  "titulo": "O Espelho de Machado de Assis em HQ",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-064.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 56,
+  "titulo": "O guarani",
+  "autor": "José de Alencar",
+  "capa_atual": "capas/digital-056.jpg",
+  "status": "imagem_ruim",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/5271115-L.jpg",
+  "match": "O guarani",
+  "match_autores": [
+   "José de Alencar"
+  ],
+  "nota": 1.0,
+  "ano": "1864",
+  "editora": "Independently published",
+  "tamanho": [
+   128,
+   205
+  ]
+ },
+ {
+  "id": 85,
+  "titulo": "O Leão da Noite Estrelada",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-085.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 66,
+  "titulo": "O Livro Cósmico",
+  "autor": "Alé Abreu e José Paes de Lima",
+  "capa_atual": "capas/digital-066.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 98,
+  "titulo": "O navio negreiro",
+  "autor": "Castro Alves",
+  "capa_atual": "capas/digital-098.jpg",
+  "status": "imagem_ruim",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/6956662-L.jpg",
+  "match": "O navio negreiro",
+  "match_autores": [
+   "Castro Alves"
+  ],
+  "nota": 1.06,
+  "ano": "1992",
+  "editora": "Studioma",
+  "tamanho": [
+   500,
+   375
+  ]
+ },
+ {
+  "id": 5,
+  "titulo": "O Pequeno Príncipe",
+  "autor": "Antoine de Saint-Exupéry",
+  "capa_atual": "capas/digital-005.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/15231561-L.jpg",
+  "match": "O Pequeno Príncipe",
+  "match_autores": [
+   "Antoine de Saint-Exupéry"
+  ],
+  "nota": 1.06,
+  "ano": "2020",
+  "editora": "Prime",
+  "tamanho": [
+   353,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/005.jpg"
+ },
+ {
+  "id": 91,
+  "titulo": "O Pequeno Príncipe em Cordel",
+  "autor": "Olegário Alfredo",
+  "capa_atual": "capas/digital-091.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 78,
+  "titulo": "O Primeiro Amor e Outros Perigos",
+  "autor": "Marçal Aquino",
+  "capa_atual": "capas/digital-078.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 107,
+  "titulo": "O Segredo do Papagaio Pelado",
+  "autor": "Tiago de Melo Andrade",
+  "capa_atual": "capas/digital-107.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 53,
+  "titulo": "Os Anos",
+  "autor": "Arnaldo Antunes",
+  "capa_atual": "capas/digital-053.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 90,
+  "titulo": "Os direitos da personalidade",
+  "autor": "Carlos Alberto Bittar",
+  "capa_atual": "capas/digital-090.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 76,
+  "titulo": "Patativa do Assaré, uma voz do Nordeste",
+  "autor": "Patativa do Assaré",
+  "capa_atual": "capas/digital-076.jpg",
+  "status": "imagem_ruim",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/3715695-L.jpg",
+  "match": "Patativa do Assaré, uma voz do Nordeste",
+  "match_autores": [
+   "Patativa do Assaré"
+  ],
+  "nota": 1.06,
+  "ano": "2000",
+  "editora": "Hedra",
+  "tamanho": [
+   128,
+   197
+  ]
+ },
+ {
+  "id": 96,
+  "titulo": "Patativa do Assaré",
+  "autor": "Gilmar de Carvalho",
+  "capa_atual": "capas/digital-096.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/13739607-L.jpg",
+  "match": "Patativa do Assaré",
+  "match_autores": [
+   "Gilmar de Carvalho"
+  ],
+  "nota": 1.06,
+  "ano": "2000",
+  "editora": "Edições Demócrito Rocha",
+  "tamanho": [
+   340,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/096.jpg"
+ },
+ {
+  "id": 87,
+  "titulo": "Pauliceia Desvairada",
+  "autor": "Mário de Andrade",
+  "capa_atual": "capas/digital-087.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 73,
+  "titulo": "PeDRO PIO na MARGeM do RIO",
+  "autor": "Roberta Asse",
+  "capa_atual": "capas/digital-073.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 55,
+  "titulo": "Prometeu Alceste",
+  "autor": "Luiz Antonio Aguiar",
+  "capa_atual": "capas/digital-055.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 84,
+  "titulo": "Quarto de costura",
+  "autor": "Wania Amarante",
+  "capa_atual": "capas/digital-084.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 41,
+  "titulo": "Quincas Borba em Quadrinhos",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-041.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 102,
+  "titulo": "Reto, o analfabeto",
+  "autor": "Drummond Amorim",
+  "capa_atual": "capas/digital-102.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 58,
+  "titulo": "Ricardo III",
+  "autor": "William Shakespeare",
+  "capa_atual": "capas/digital-058.jpg",
+  "status": "imagem_ruim",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/14041814-L.jpg",
+  "match": "Ricardo III",
+  "match_autores": [
+   "William Shakespeare"
+  ],
+  "nota": 1.0,
+  "ano": "2007",
+  "editora": "Austral",
+  "tamanho": [
+   175,
+   273
+  ]
+ },
+ {
+  "id": 95,
+  "titulo": "Seus Trinta Melhores Contos",
+  "autor": "Machado de Assis",
+  "capa_atual": "capas/digital-095.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 74,
+  "titulo": "Tecedor de Palavras",
+  "autor": "",
+  "capa_atual": "capas/digital-074.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 100,
+  "titulo": "Till, a saga de um herói torto",
+  "autor": "Luis Alberto de Abreu",
+  "capa_atual": "capas/digital-100.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 20,
+  "titulo": "Torto Arado",
+  "autor": "Itamar Vieira Junior",
+  "capa_atual": "capas/digital-020.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/12369648-L.jpg",
+  "match": "Torto Arado",
+  "match_autores": [
+   "Itamar Vieira Junior",
+   "Itamar Vieira Júnior"
+  ],
+  "nota": 1.06,
+  "ano": "2019",
+  "editora": "Verso Books",
+  "tamanho": [
+   329,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/020.jpg"
+ },
+ {
+  "id": 101,
+  "titulo": "Trezentos Parafusos a Menos",
+  "autor": "Ricardo Azevedo",
+  "capa_atual": "capas/digital-101.jpg",
+  "status": "nao_encontrado"
+ },
+ {
+  "id": 60,
+  "titulo": "Triste Fim de Policarpo Quaresma",
+  "autor": "Lima Barreto",
+  "capa_atual": "capas/digital-060.jpg",
+  "status": "imagem_ruim",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/5459319-L.jpg",
+  "match": "Triste fim de Policarpo Quaresma",
+  "match_autores": [
+   "Lima Barreto"
+  ],
+  "nota": 1.06,
+  "ano": "1965",
+  "editora": "Brasiliense",
+  "tamanho": null
+ },
+ {
+  "id": 15,
+  "titulo": "Vidas Secas",
+  "autor": "Graciliano Ramos",
+  "capa_atual": "capas/digital-015.jpg",
+  "status": "ok",
+  "fonte": "openlibrary",
+  "url": "https://covers.openlibrary.org/b/id/14158825-L.jpg",
+  "match": "Vidas Secas",
+  "match_autores": [
+   "Graciliano Ramos"
+  ],
+  "nota": 1.06,
+  "ano": "1986",
+  "editora": "BTFDREEM",
+  "tamanho": [
+   323,
+   500
+  ],
+  "arquivo": "/mnt/d/projetos_wsl/biblioteca_escolar/mvp/web/capas/reais/015.jpg"
+ },
+ {
+  "id": 92,
+  "titulo": "Xixi na Cama",
+  "autor": "Drummond Amorim",
+  "capa_atual": "capas/digital-092.jpg",
+  "status": "nao_encontrado"
+ }
+]

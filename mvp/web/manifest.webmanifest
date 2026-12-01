@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Jacoteca · Biblioteca Escolar",
+  "short_name": "Jacoteca",
+  "description": "Catálogo, empréstimos e devoluções da biblioteca escolar. Entrada com RA da Secretaria Digital.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#f5f2e9",
+  "theme_color": "#2d3ce8",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Catálogo", "short_name": "Catálogo", "url": "/catalogo" },
+    { "name": "Meus empréstimos", "short_name": "Empréstimos", "url": "/meus-emprestimos" }
+  ]
+}

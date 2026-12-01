@@ -4,6 +4,8 @@ Schema + seed do MVP. Toda escrita é parametrizada (sem concatenação de SQL).
 """
 import hashlib
 import os
+import re
+import secrets
 import sqlite3
 import time
 from pathlib import Path
@@ -57,11 +59,21 @@ LIVROS_SEED = [
 ]
 
 ALUNOS_SEED = [
-    # ra, nome, turma, senha (plain para seed — hash na inserção)
+    # ra, nome, turma, senha (as senhas ficam AQUI, no código, e não no banco: ver SENHAS_MOCK)
     ("123456789", "Ana Souza", "3º ano A · EM", "admin123"),
     ("987654321", "Bruno Lima", "2º ano B · EM", "aluno123"),
     ("555666777", "Carla Mendes", "1º ano C · EM", "aluno123"),
 ]
+
+# Credenciais fictícias do modo mock (SED_ENABLED=false).
+#
+# Decisão de LGPD (01/12/2026): senha de aluno NÃO é mais gravada no banco. Antes o seed
+# guardava um hash PBKDF2 com sal FIXO em `alunos.senha_hash` — hash em arquivo copiável é
+# exatamente o que se evita (e o banco é copiado para pendrive/backup). O modo mock existe
+# só para rodar offline; conferir a senha contra esta tabela em memória resolve o mesmo
+# problema sem deixar derivado de senha em disco. Em produção (SED real) nada disso roda:
+# quem valida a senha é a Secretaria Digital e ela nunca chega ao banco.
+SENHAS_MOCK = {ra: senha for ra, _nome, _turma, senha in ALUNOS_SEED}
 
 # RA que são admin no seed
 ADMINS_SEED = ["123456789"]
@@ -80,8 +92,37 @@ def cor_para(titulo: str) -> str:
     return PALETA[int(hashlib.md5(titulo.encode("utf-8")).hexdigest(), 16) % len(PALETA)]
 
 
-def hash_senha(senha: str) -> str:
-    return hashlib.pbkdf2_hmac("sha256", senha.encode(), b"biblio-salt-mvp", 100_000).hex()
+def _ra_mock(ra: str) -> str:
+    """Normaliza para comparar com o seed (mesma regra de `sed_client.chave_aluno`).
+
+    Duplicado de propósito: `sed_client` importa `db`, então `db` não pode importá-lo.
+    """
+    limpo = re.sub(r"[\s.\-/\\]", "", str(ra or "")).lower()
+    if limpo.endswith("sp"):
+        limpo = limpo[:-2]
+    return limpo.lstrip("0")
+
+
+def senha_mock_confere(ra: str, senha: str) -> bool:
+    """Confere RA+senha do modo mock contra as credenciais fictícias em memória."""
+    alvo = _ra_mock(ra)
+    for ra_seed, senha_seed in SENHAS_MOCK.items():
+        if _ra_mock(ra_seed) == alvo:
+            return secrets.compare_digest(str(senha or ""), senha_seed)
+    return False
+
+
+def purgar_senhas(conn: sqlite3.Connection) -> int:
+    """Zera qualquer derivado de senha que tenha sobrado em `alunos.senha_hash`.
+
+    Bancos antigos (e o kit do pendrive) ainda trazem hashes do seed. O site não usa mais
+    essa coluna para nada; apagá-la é o que garante "senha não fica no banco".
+    """
+    n = conn.execute("SELECT COUNT(*) FROM alunos WHERE COALESCE(senha_hash, '') <> ''").fetchone()[0]
+    if n:
+        conn.execute("UPDATE alunos SET senha_hash = '' WHERE COALESCE(senha_hash, '') <> ''")
+        conn.commit()
+    return int(n)
 
 
 def conectar() -> sqlite3.Connection:
@@ -132,10 +173,23 @@ CREATE TABLE IF NOT EXISTS emprestimos (
     data_emprestimo TEXT,
     data_prevista TEXT,
     data_devolucao TEXT,
+    renovacoes INTEGER NOT NULL DEFAULT 0,
+    feedback TEXT NOT NULL DEFAULT '',
+    feedback_em TEXT,
     criado_em TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_emp_aluno ON emprestimos(aluno_ra);
 CREATE INDEX IF NOT EXISTS idx_emp_livro ON emprestimos(livro_id);
+CREATE TABLE IF NOT EXISTS avaliacoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    livro_id INTEGER NOT NULL REFERENCES livros(id) ON DELETE CASCADE,
+    aluno_ra TEXT NOT NULL REFERENCES alunos(ra) ON DELETE CASCADE,
+    nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
+    comentario TEXT NOT NULL DEFAULT '',
+    criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (livro_id, aluno_ra)
+);
+CREATE INDEX IF NOT EXISTS idx_aval_livro ON avaliacoes(livro_id);
 CREATE TABLE IF NOT EXISTS sessoes (
     token_hash TEXT PRIMARY KEY,
     ra TEXT NOT NULL REFERENCES alunos(ra) ON DELETE CASCADE,
@@ -207,6 +261,28 @@ def migrar(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE livros ADD COLUMN capa_url TEXT DEFAULT ''")
         conn.commit()
 
+    # Renovação, recado do bibliotecário e avaliação dos alunos (bancos antigos)
+    cols_emp = {r["name"] for r in conn.execute("PRAGMA table_info(emprestimos)").fetchall()}
+    for coluna, ddl in (
+        ("renovacoes", "ALTER TABLE emprestimos ADD COLUMN renovacoes INTEGER NOT NULL DEFAULT 0"),
+        ("feedback", "ALTER TABLE emprestimos ADD COLUMN feedback TEXT NOT NULL DEFAULT ''"),
+        ("feedback_em", "ALTER TABLE emprestimos ADD COLUMN feedback_em TEXT"),
+    ):
+        if coluna not in cols_emp:
+            conn.execute(ddl)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS avaliacoes ("
+        " id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " livro_id INTEGER NOT NULL REFERENCES livros(id) ON DELETE CASCADE,"
+        " aluno_ra TEXT NOT NULL REFERENCES alunos(ra) ON DELETE CASCADE,"
+        " nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),"
+        " comentario TEXT NOT NULL DEFAULT '',"
+        " criado_em TEXT NOT NULL DEFAULT (datetime('now')),"
+        " UNIQUE (livro_id, aluno_ra))"
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_aval_livro ON avaliacoes(livro_id)")
+    conn.commit()
+
 
 def expirar_solicitacoes(conn: sqlite3.Connection, prazo_preparacao_dias: int) -> None:
     """Solicitações não preparadas no prazo viram 'expirada' e liberam o exemplar."""
@@ -235,8 +311,8 @@ def seed(conn: sqlite3.Connection) -> None:
 
     if conn.execute("SELECT COUNT(*) FROM alunos").fetchone()[0] == 0:
         conn.executemany(
-            "INSERT INTO alunos (ra, nome, turma, senha_hash) VALUES (?, ?, ?, ?)",
-            [(ra, nome, turma, hash_senha(senha)) for ra, nome, turma, senha in ALUNOS_SEED],
+            "INSERT INTO alunos (ra, nome, turma) VALUES (?, ?, ?)",
+            [(ra, nome, turma) for ra, nome, turma, _senha in ALUNOS_SEED],
         )
 
     if conn.execute("SELECT COUNT(*) FROM admins").fetchone()[0] == 0:
@@ -271,9 +347,13 @@ def seed(conn: sqlite3.Connection) -> None:
         ("limite_livros_por_aluno", "3"),
         ("prazo_preparacao_dias", "2"),
         ("limite_solicitacoes_pendentes", "2"),
+        ("max_renovacoes", "1"),
     ]
     for chave, valor in CONFIG_DEFAULT:
         conn.execute("INSERT OR IGNORE INTO configuracoes (chave, valor) VALUES (?, ?)", (chave, valor))
+
+    # LGPD: nenhum derivado de senha fica no banco (bancos antigos ainda traziam o hash do seed)
+    purgar_senhas(conn)
 
     conn.commit()
 
@@ -286,6 +366,7 @@ def get_config(conn: sqlite3.Connection) -> dict:
         "limite_livros_por_aluno": int(cfg.get("limite_livros_por_aluno", 3)),
         "prazo_preparacao_dias": int(cfg.get("prazo_preparacao_dias", 2)),
         "limite_solicitacoes_pendentes": int(cfg.get("limite_solicitacoes_pendentes", 2)),
+        "max_renovacoes": int(cfg.get("max_renovacoes", 1)),
     }
 
 

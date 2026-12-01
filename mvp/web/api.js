@@ -9,12 +9,28 @@ const API = (() => {
     catch (e) { return null; }
   }
   function salvarSessao(token, usuario) {
-    sessionStorage.setItem(SESSION_TOKEN, token);
+    if (token) sessionStorage.setItem(SESSION_TOKEN, token);
     sessionStorage.setItem(SESSION_USER, JSON.stringify(usuario));
   }
   function limparSessao() {
     sessionStorage.removeItem(SESSION_TOKEN);
     sessionStorage.removeItem(SESSION_USER);
+  }
+
+  /* Aba nova (link do QR, favorito, atalho) nasce sem sessionStorage, mas o servidor
+     reconhece o cookie de sessão. Aqui o usuário é recuperado e regravado na aba. */
+  async function restaurar() {
+    if (token()) return usuario();
+    try {
+      const resp = await fetch("/api/auth/me", { credentials: "same-origin" });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (!data || !data.usuario) return null;
+      sessionStorage.setItem(SESSION_USER, JSON.stringify(data.usuario));
+      return data.usuario;
+    } catch (e) {
+      return null;
+    }
   }
 
   async function request(path, opts = {}) {
@@ -28,8 +44,9 @@ const API = (() => {
     const resp = await fetch(path, Object.assign({}, opts, { headers }));
     if (resp.status === 401 && path !== "/api/auth/login") {
       limparSessao();
-      if (!location.hash.startsWith("#/login")) {
-        location.hash = "#/login";
+      if (location.pathname !== "/login") {
+        history.replaceState(null, "", "/login");
+        if (window.App && App.router) App.router();
         App.toast("Sessão expirada. Faça login novamente.", "err");
       }
       throw new Error("Não autenticado");
@@ -44,7 +61,7 @@ const API = (() => {
   }
 
   return {
-    token, usuario, salvarSessao, limparSessao,
+    token, usuario, salvarSessao, limparSessao, restaurar,
     get: (p) => request(p),
     post: (p, body) => request(p, { method: "POST", body }),
     postForm: (p, formData) => request(p, { method: "POST", body: formData }),

@@ -1,0 +1,91 @@
+/* ============================================================
+   /privacidade — Política de privacidade e termos (LGPD).
+   Usa os tokens de estilo.css (mesma identidade do site).
+   ============================================================ */
+.priv{
+  flex:1;width:100%;max-width:920px;margin:0 auto;
+  padding:clamp(26px,4vw,48px) clamp(18px,5vw,40px) 64px;
+}
+.priv .kicker{
+  font-family:var(--body);font-size:11px;font-weight:700;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--stamp);
+  display:flex;align-items:center;gap:8px;
+}
+.priv h2{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(30px,3.8vw,44px);line-height:1.02;
+  letter-spacing:-.035em;margin:12px 0 10px;
+}
+.priv .lead{font-size:14.5px;line-height:1.6;color:var(--ink-soft);max-width:70ch}
+.priv .meta{
+  margin-top:12px;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);
+}
+.priv nav.indice{
+  margin:22px 0 8px;padding:14px 16px;border:2px solid var(--line);border-radius:4px;
+  background:var(--paper-2);display:flex;flex-wrap:wrap;gap:8px 18px;
+  font-size:12.5px;font-weight:700;letter-spacing:.02em;
+}
+.priv nav.indice a{color:var(--stamp);text-decoration:none;border-bottom:1px dotted var(--stamp)}
+.priv nav.indice a:hover{background:var(--acid);color:var(--ink);border-bottom-color:transparent}
+.priv section{
+  margin-top:26px;padding-top:22px;border-top:2px solid var(--line-soft);
+}
+.priv h3{
+  font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:-.02em;
+  margin-bottom:10px;display:flex;gap:10px;align-items:baseline;
+}
+.priv h3 .num{
+  font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.1em;
+  color:var(--stamp);border:1.5px solid var(--stamp);border-radius:3px;padding:2px 6px;
+}
+.priv p,.priv li{font-size:13.5px;line-height:1.65;color:var(--ink-soft)}
+.priv p+p{margin-top:9px}
+.priv ul,.priv ol{margin:10px 0 0 18px;display:grid;gap:6px}
+.priv strong{color:var(--ink)}
+.priv a.inline{color:var(--stamp);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--stamp)}
+.priv a.inline:hover{background:var(--acid);color:var(--ink);border-bottom-color:transparent}
+.priv .tabela-wrap{overflow-x:auto;margin-top:12px}
+.priv table{border-collapse:collapse;width:100%;min-width:520px}
+.priv th,.priv td{
+  border:1px solid var(--line-soft);padding:9px 11px;text-align:left;vertical-align:top;
+  font-size:12.8px;line-height:1.45;
+}
+.priv th{
+  background:var(--accent-soft);color:var(--ink);font-family:var(--body);
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+}
+.priv td{color:var(--ink-soft)}
+.priv td b{color:var(--ink)}
+.priv .nota{
+  margin-top:12px;padding:11px 14px;border-left:4px solid var(--acid);
+  background:var(--accent-soft);font-size:13px;line-height:1.55;color:var(--ink);
+}
+.priv .nota b{font-weight:700}
+.priv code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+  background:var(--paper-2);padding:1px 5px;border-radius:3px;color:var(--ink);
+}
+/* painel "definições salvas neste navegador" */
+.defs{
+  margin-top:14px;border:2px solid var(--line);border-radius:4px;background:var(--paper);
+  box-shadow:5px 5px 0 var(--accent-soft);padding:16px 18px;
+}
+.defs h4{font-family:var(--serif);font-size:16px;font-weight:600;margin-bottom:10px}
+.defs ul{list-style:none;margin:0;display:grid;gap:8px}
+.defs li{
+  display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;
+  padding:8px 0;border-bottom:1px dotted var(--line-soft);font-size:12.8px;
+}
+.defs li:last-child{border-bottom:none}
+.defs .k{font-weight:700;color:var(--ink);min-width:190px}
+.defs .v{color:var(--ink-soft)}
+.defs .acoes{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.defs .status{font-size:12px;font-weight:700;color:var(--ok)}
+.priv .acoes-fim{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:700px){
+  .priv section{margin-top:22px;padding-top:18px}
+  .priv .defs .k{min-width:0;width:100%}
+  .priv table{min-width:0}
+  .priv th,.priv td{font-size:12px;padding:8px}
+}

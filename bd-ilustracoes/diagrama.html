@@ -1,0 +1,156 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>
+@font-face{font-family:'Space Grotesk';src:url('/mnt/d/projetos_wsl/biblioteca_escolar/apresentacao/fonts/spacegrotesk-v22-V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2') format('woff2');font-weight:300 700;}
+@font-face{font-family:'Space Grotesk';src:url('/mnt/d/projetos_wsl/biblioteca_escolar/apresentacao/fonts/spacegrotesk-v22-V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2') format('woff2');font-weight:300 700;}
+@font-face{font-family:'DM Sans';src:url('/mnt/d/projetos_wsl/biblioteca_escolar/apresentacao/fonts/dmsans-v17-rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu0-K4.woff2') format('woff2');font-weight:100 900;}
+@font-face{font-family:'DM Sans';src:url('/mnt/d/projetos_wsl/biblioteca_escolar/apresentacao/fonts/dmsans-v17-rP2Yp2ywxg089UriI5-g4vlH9VoD8Cmcqbu6-K6h9Q.woff2') format('woff2');font-weight:100 900;}
+
+:root{
+  --creme:#f6efe2; --ink:#12161d; --texto:#1d2430; --muted:#6b6656;
+  --cobalto:#0b4bd0; --coral:#ff5b45; --limao:#c9f24c; --roxo:#7b5cff; --agua:#12b8a6;
+  --mono:ui-monospace,"DejaVu Sans Mono",Consolas,monospace;
+  --disp:'Space Grotesk',system-ui,sans-serif; --body:'DM Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);color:var(--texto);background:var(--creme);-webkit-font-smoothing:antialiased}
+
+/* ---------- card de tabela ---------- */
+.card{position:relative;width:1400px;height:950px;padding:44px 52px 38px;display:flex;flex-direction:column;overflow:hidden;
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(201,242,76,.30), transparent 62%),
+    radial-gradient(760px 480px at -8% 108%, rgba(11,75,208,.13), transparent 60%),
+    linear-gradient(180deg,#f8f2e6,#f2e9d8);
+}
+.card::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(29,36,48,.16) 1px, transparent 1px);background-size:22px 22px;opacity:.28}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--disp);
+  font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);position:relative;z-index:2}
+.top b{color:var(--cobalto);font-weight:700}
+.titulo{display:flex;align-items:center;gap:22px;margin-top:22px;position:relative;z-index:2}
+.ico{width:70px;height:70px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:none;
+  font-family:var(--disp);font-weight:700;font-size:31px;
+  box-shadow:0 16px 30px -14px rgba(18,22,29,.55), inset 0 1px 0 rgba(255,255,255,.35)}
+h1{font-family:var(--mono);font-weight:700;font-size:52px;letter-spacing:-.035em;line-height:.95}
+.sub{font-size:18px;color:var(--muted);margin-top:7px;max-width:700px;line-height:1.3}
+.pillbox{margin-left:auto;text-align:right;font-family:var(--disp);font-size:12.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted)}
+.pillbox .grande{font-family:var(--mono);font-size:32px;letter-spacing:-.02em;color:var(--ink);display:block;line-height:1}
+
+.corpo{display:grid;grid-template-columns:1fr 512px;gap:26px;margin-top:26px;flex:1;min-height:0;position:relative;z-index:2;align-items:stretch}
+.painel{background:rgba(255,255,255,.74);border:1px solid rgba(29,36,48,.15);border-radius:16px;
+  box-shadow:0 20px 40px -30px rgba(18,22,29,.5), inset 0 1px 0 #fff;overflow:hidden;display:flex;flex-direction:column}
+.painel h2{font-family:var(--disp);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;padding:13px 18px 11px;border-bottom:1px solid rgba(29,36,48,.10);display:flex;justify-content:space-between;flex:none}
+.painel h2 span{font-family:var(--mono);letter-spacing:0;text-transform:none;font-size:11.5px;color:rgba(29,36,48,.45)}
+.painel h2 span.forte{font-family:var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--cobalto);font-weight:700}
+.cols{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;justify-content:center}
+.col{display:grid;grid-template-columns:196px 1fr auto;align-items:center;gap:14px;padding:0 18px;flex:1 1 42px;max-height:78px;min-height:0;
+  border-bottom:1px dashed rgba(29,36,48,.10)}
+.painel.esq.compacta{align-self:start}
+.corpo.compacto{align-items:start}
+.painel.compacta .cols{flex:none;justify-content:flex-start}
+.uso{padding:14px 18px 0;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.uso b{font-family:var(--disp);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  margin-right:3px;font-weight:700}
+.uso span{font-family:var(--mono);font-size:11.5px;padding:4px 9px;border-radius:20px;
+  border:1px solid rgba(11,75,208,.3);color:var(--cobalto);background:rgba(11,75,208,.08);white-space:nowrap}
+.notas{margin-top:auto;padding:13px 18px 15px;border-top:1px dashed rgba(29,36,48,.22);font-size:12.5px;line-height:1.42;
+  color:#4a515f;display:flex;flex-direction:column;gap:6px;background:rgba(246,239,226,.5)}
+.notas div{padding-left:15px;position:relative}
+.notas div::before{content:'·';position:absolute;left:3px;top:-1px;color:var(--cobalto);font-weight:700;font-size:17px}
+.col:last-child{border-bottom:0}
+.col .nome{font-family:var(--mono);font-size:17px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col .tipo{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;gap:5px;justify-content:flex-end}
+.b{font-family:var(--disp);font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  padding:3px 6px;border-radius:5px;border:1px solid rgba(29,36,48,.16);color:var(--muted);background:rgba(246,239,226,.7);white-space:nowrap}
+.b.pk{background:var(--ink);color:var(--limao);border-color:var(--ink)}
+.b.fk{background:rgba(11,75,208,.12);color:var(--cobalto);border-color:rgba(11,75,208,.35)}
+.b.uq{background:rgba(123,92,255,.13);color:#5b3fd0;border-color:rgba(123,92,255,.35)}
+.b.nn{background:rgba(255,91,69,.12);color:#c8382a;border-color:rgba(255,91,69,.32)}
+.b.df{background:rgba(18,184,166,.12);color:#0a7d70;border-color:rgba(18,184,166,.35)}
+
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:14px}
+thead th{text-align:left;font-family:var(--disp);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;padding:11px 14px;border-bottom:1px solid rgba(29,36,48,.16);white-space:nowrap}
+tbody td{padding:0 14px;height:31px;border-bottom:1px dashed rgba(29,36,48,.10);color:#2a3140;white-space:nowrap}
+td.pk{color:var(--cobalto);font-weight:700}
+.vazio{color:rgba(29,36,48,.28)}
+pre{margin:0;flex:1;min-height:0;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.62;
+  color:#39404f;overflow:hidden;background:linear-gradient(180deg,rgba(246,239,226,.55),transparent)}
+pre .k{color:var(--cobalto)}
+pre .s{color:#0a7d70}
+pre .n{color:#c8382a}
+.aviso{font-family:var(--body);font-size:11.5px;color:var(--muted);padding:9px 14px;border-top:1px solid rgba(29,36,48,.10);
+  background:rgba(246,239,226,.5);flex:none}
+
+.rodape{margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:end;position:relative;z-index:2}
+.rel{display:flex;gap:8px;flex-wrap:wrap;max-width:620px}
+.rel div{font-family:var(--mono);font-size:13px;padding:6px 11px;border-radius:9px;border:1px dashed rgba(29,36,48,.28);
+  color:#39404f;background:rgba(255,255,255,.5);white-space:nowrap}
+.rel div b{color:var(--cobalto);font-weight:700}
+.regra{font-size:13px;color:var(--muted);text-align:right;line-height:1.4}
+.regra b{color:var(--ink)}
+.marca-pe{position:absolute;right:52px;bottom:14px;font-family:var(--disp);font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:rgba(29,36,48,.32)}
+
+/* ---------- diagrama ---------- */
+.diag{position:relative;width:1600px;height:1040px;overflow:hidden;
+  background:
+    radial-gradient(1100px 620px at 84% -12%, rgba(201,242,76,.26), transparent 60%),
+    radial-gradient(900px 560px at -6% 106%, rgba(11,75,208,.14), transparent 62%),
+    linear-gradient(180deg,#f8f2e6,#f1e8d6)}
+.diag::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(29,36,48,.14) 1px, transparent 1px);background-size:22px 22px;opacity:.28}
+.dhead{position:absolute;left:56px;top:40px;right:56px;display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--disp);font-size:14.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);z-index:5}
+.dhead b{color:var(--cobalto)}
+.dtitle{position:absolute;left:56px;top:70px;z-index:5}
+.dtitle h1{font-family:var(--disp);font-size:42px;letter-spacing:-.03em;line-height:1}
+.dtitle p{font-size:15px;color:var(--muted);margin-top:6px}
+svg.linhas{position:absolute;inset:0;z-index:1}
+.node{position:absolute;z-index:3;border-radius:13px;background:#fdfaf3;border:1px solid rgba(29,36,48,.22);
+  box-shadow:0 22px 40px -26px rgba(18,22,29,.65), inset 0 1px 0 #fff;overflow:hidden}
+.node .nh{display:flex;align-items:center;gap:9px;padding:0 13px;height:44px;border-bottom:1px solid rgba(29,36,48,.14);
+  font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.node .nh i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.75);flex:none}
+.node .nr{display:flex;justify-content:space-between;gap:10px;padding:0 13px;height:26px;align-items:center;
+  font-family:var(--mono);font-size:12.5px;color:#39404f;border-bottom:1px solid rgba(29,36,48,.06)}
+.node .nr:last-child{border-bottom:0}
+.node .nr.fk{color:var(--cobalto)}
+.node .nr.mais{color:rgba(29,36,48,.42);font-size:11px;justify-content:flex-end;font-style:italic}
+.node .nr.pk{font-weight:700;color:var(--ink)}
+.node .k{font-family:var(--disp);font-size:9px;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:1px 4px;
+  background:var(--ink);color:var(--limao);vertical-align:middle}
+.node .k.f{background:var(--cobalto);color:#fff}
+.node .k.fp{background:var(--ink);color:var(--limao);box-shadow:0 0 0 1.5px var(--cobalto)}
+.como-ler{position:absolute;left:70px;top:818px;z-index:5;width:520px;padding:16px 20px 18px;border-radius:14px;
+  background:rgba(255,255,255,.62);border:1px solid rgba(29,36,48,.14);box-shadow:0 18px 34px -30px rgba(18,22,29,.6)}
+.como-ler b{display:block;font-family:var(--disp);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:9px}
+.como-ler div{font-size:12.5px;color:#3d4451;line-height:1.9;display:flex;align-items:center;gap:9px}
+.como-ler .k{font-family:var(--disp);font-size:9px;font-weight:700;letter-spacing:.08em;border-radius:3px;padding:1px 5px;
+  background:var(--ink);color:var(--limao)}
+.como-ler .k.f{background:var(--cobalto);color:#fff}
+.como-ler .dot{width:5px;height:5px;border-radius:50%;background:rgba(29,36,48,.4);flex:none;margin:0 4px}
+.legenda{position:absolute;left:56px;bottom:34px;display:flex;gap:24px;font-size:12.5px;color:var(--muted);z-index:5}
+.legenda i{display:inline-block;width:26px;height:0;border-top:2px solid rgba(29,36,48,.55);vertical-align:middle;margin-right:7px}
+.ntxt{position:absolute;z-index:4;font-family:var(--disp);font-size:10.5px;font-weight:700;letter-spacing:.09em;
+  text-transform:uppercase;color:#4d5464;background:rgba(246,239,226,.94);padding:3px 8px;border-radius:6px;
+  border:1px solid rgba(29,36,48,.15)}
+</style></head><body>
+<div class="diag">
+  <svg class="linhas" width="1600" height="1040"><path d="M220.0,370 C220.0,393.5 235.0,396.5 235.0,420" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="220.0" cy="370" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="235.0" cy="420" r="4.5" fill="rgba(29,36,48,.45)"/><path d="M220.0,712 C220.0,692.8 235.0,691.2 235.0,672" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="220.0" cy="712" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="235.0" cy="672" r="4.5" fill="rgba(29,36,48,.45)"/><path d="M400,490.56 C561.6,490.6 478.4,389.0 640,389.0" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="400" cy="490.56" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="640" cy="389.0" r="4.5" fill="rgba(29,36,48,.45)"/><path d="M400,621.6 C525.8,621.6 514.2,765.0 640,765.0" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="400" cy="621.6" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="640" cy="765.0" r="4.5" fill="rgba(29,36,48,.45)"/><path d="M1180,334.52 C1060.7,334.5 1089.3,389.0 970,389.0" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="1180" cy="334.52" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="970" cy="389.0" r="4.5" fill="rgba(29,36,48,.45)"/><path d="M1345.0,541 C1345.0,845.7 805.0,360.3 805.0,665" fill="none" stroke="rgba(29,36,48,.45)" stroke-width="2.4" stroke-linecap="round"/><circle cx="1345.0" cy="541" r="4.5" fill="#f6efe2" stroke="rgba(29,36,48,.45)" stroke-width="2.2"/><circle cx="805.0" cy="665" r="4.5" fill="rgba(29,36,48,.45)"/></svg>
+  <div class="dhead"><div><b>Jacoteca</b> · banco de dados</div><div>modelo relacional · 7 tabelas</div></div>
+  <div class="dtitle"><h1>O acervo em sete tabelas</h1>
+    <p>Aluno, livro e empréstimo no centro; avaliação, sessão, bibliotecário e configuração em volta.</p></div>
+  <div class="ntxt" style="left:250px;top:378px">1 aluno · N sessões</div><div class="ntxt" style="left:250px;top:682px">1 aluno · 0..1 bibliotecário</div><div class="ntxt" style="left:418px;top:452px">1 aluno · N empréstimos</div><div class="ntxt" style="left:1002px;top:222px">1 livro · N empréstimos</div><div class="ntxt" style="left:418px;top:566px">1 aluno · N avaliações</div><div class="ntxt" style="left:1130px;top:610px">1 livro · N avaliações</div><div class="ntxt" style="left:1225px;top:760px">sem ligação</div>
+  <div class="node" style="left:70px;top:196px;width:300px"><div class="nh" style="background:#12b8a6;color:#fff"><i></i>sessoes</div><div class="nr pk"><span>token_hash <span class="k">PK</span></span></div><div class="nr fk"><span>ra <span class="k f">FK</span></span></div><div class="nr"><span>criada_em </span></div><div class="nr"><span>expira_em </span></div><div class="nr"><span>revogada_em </span></div></div><div class="node" style="left:70px;top:420px;width:330px"><div class="nh" style="background:#0b4bd0;color:#fff"><i></i>alunos</div><div class="nr pk"><span>ra <span class="k">PK</span></span></div><div class="nr"><span>nome </span></div><div class="nr"><span>turma </span></div><div class="nr"><span>cpf </span></div><div class="nr"><span>email </span></div><div class="nr"><span>nascimento </span></div><div class="nr"><span>senha_hash </span></div><div class="nr"><span>criado_em </span></div></div><div class="node" style="left:70px;top:712px;width:300px"><div class="nh" style="background:#0b4bd0;color:#fff"><i></i>admins</div><div class="nr fk"><span>ra <span class="k fp">PK · FK</span></span></div></div><div class="node" style="left:1180px;top:185px;width:330px"><div class="nh" style="background:#ff5b45;color:#fff"><i></i>livros</div><div class="nr pk"><span>id <span class="k">PK</span></span></div><div class="nr"><span>titulo </span></div><div class="nr"><span>autor </span></div><div class="nr"><span>genero </span></div><div class="nr"><span>ano </span></div><div class="nr"><span>isbn </span></div><div class="nr"><span>cor </span></div><div class="nr"><span>total_exemplares </span></div><div class="nr"><span>disponiveis </span></div><div class="nr"><span>capa_url </span></div><div class="nr"><span>nota_media </span></div><div class="nr mais"><span>+ 4 colunas </span></div></div><div class="node" style="left:640px;top:250px;width:330px"><div class="nh" style="background:#12161d;color:#c9f24c"><i></i>emprestimos</div><div class="nr pk"><span>id <span class="k">PK</span></span></div><div class="nr fk"><span>livro_id <span class="k f">FK</span></span></div><div class="nr fk"><span>aluno_ra <span class="k f">FK</span></span></div><div class="nr"><span>status </span></div><div class="nr"><span>data_solicitacao </span></div><div class="nr"><span>data_emprestimo </span></div><div class="nr"><span>data_prevista </span></div><div class="nr"><span>renovacoes </span></div><div class="nr mais"><span>+ 5 colunas </span></div></div><div class="node" style="left:640px;top:665px;width:330px"><div class="nh" style="background:#7b5cff;color:#fff"><i></i>avaliacoes</div><div class="nr pk"><span>id <span class="k">PK</span></span></div><div class="nr fk"><span>livro_id <span class="k f">FK</span></span></div><div class="nr fk"><span>aluno_ra <span class="k f">FK</span></span></div><div class="nr"><span>nota </span></div><div class="nr"><span>comentario </span></div><div class="nr mais"><span>+ 1 coluna </span></div></div><div class="node" style="left:1225px;top:790px;width:285px"><div class="nh" style="background:#c9f24c;color:#12161d"><i></i>configuracoes</div><div class="nr pk"><span>chave <span class="k">PK</span></span></div><div class="nr"><span>valor </span></div></div>
+  <div class="como-ler">
+    <b>como ler</b>
+    <div><span class="k">PK</span> chave primária — identifica a linha</div>
+    <div><span class="k f">FK</span> chave estrangeira — aponta para outra tabela</div>
+    <div><span class="dot"></span> etiqueta na linha = cardinalidade (1 aluno : N empréstimos)</div>
+    <div><span class="dot"></span> CASCADE apaga junto · RESTRICT impede apagar</div>
+  </div>
+  <div class="legenda"><span><i></i>ligação entre tabelas</span><span>SQLite · Jacoteca · jacoteca.jaconias.uk</span></div>
+</div></body></html>

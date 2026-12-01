@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uk.jaconias.jacoteca.twa",
+      "sha256_cert_fingerprints": [
+        "B3:4B:17:67:40:AE:74:DC:F8:68:A2:AB:F7:67:A0:55:50:12:E4:C4:3B:B6:CF:A0:71:A7:93:B2:56:D4:9E:A7"
+      ]
+    }
+  }
+]

@@ -616,12 +616,25 @@ header{
   letter-spacing:.06em;padding:8px 11px;margin-top:0;
 }
 .theme-toggle:hover,.header-user .sair:hover{border-color:var(--stamp);background:var(--stamp);color:var(--paper)}
+.header-user .app-link{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;
+  border:2px solid var(--stamp);border-radius:3px;background:transparent;color:var(--stamp);
+  font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.06em;padding:8px 11px;
+}
+.header-user .app-link:hover{background:var(--stamp);color:var(--paper)}
+:root[data-theme="dark"] .header-user .app-link{border-color:var(--acid);color:var(--acid)}
+:root[data-theme="dark"] .header-user .app-link:hover{background:var(--acid);color:#151a29}
 .wrap{max-width:1280px;padding:34px clamp(20px,4vw,48px) 56px}
 footer{
   border-top:2px solid var(--line);background:var(--accent-soft);
   padding:17px clamp(20px,5vw,48px);color:var(--ink-soft);
   font-size:12px;font-weight:700;letter-spacing:.05em;
 }
+.foot-link{
+  color:var(--stamp);text-decoration:none;border-bottom:1px dotted var(--stamp);
+  letter-spacing:.05em;padding-bottom:1px;
+}
+.foot-link:hover{background:var(--acid);color:var(--ink);border-bottom-color:transparent}
 .page-head h2,.detalhe .info h2{font-family:var(--serif);font-weight:700;letter-spacing:-.055em}
 .page-head h2{font-size:32px}
 .page-head .sub{font-size:12px;letter-spacing:.02em}
@@ -760,7 +773,59 @@ footer{
 .login-card .intro{text-align:left;font-family:var(--body);font-size:14px;font-style:normal;line-height:1.55;color:var(--ink-soft);margin:0 0 22px}
 .login-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border-top:1.5px solid var(--rule);margin-top:20px;padding-top:14px;font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.04em}
 .login-foot .sedsig{color:var(--stamp)}
+/* nota de privacidade dentro do cartão de entrada (link para /privacidade) */
+.login-privacy{
+  margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft);
+  font-family:var(--body);font-size:12px;line-height:1.5;color:var(--ink-soft);text-align:center;
+}
+.login-privacy a{color:var(--stamp);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--stamp)}
+.login-privacy a:hover{background:var(--acid);color:var(--ink);border-bottom-color:transparent}
 .login-card .btn.primary{width:100%;min-height:48px;padding:13px 14px!important;font-size:12px;letter-spacing:.07em}
+/* alternância da forma de acesso (RA e senha x Acessar por QR) */
+.login-tabs{display:flex;gap:6px;padding:4px;margin:0 0 20px;border:1.5px solid var(--rule);border-radius:5px;background:var(--paper-2)}
+.login-tab{
+  flex:1;min-height:42px;border:0;border-radius:3px;background:transparent;color:var(--ink-soft);
+  font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+}
+.login-tab:hover{color:var(--ink)}
+.login-tab.is-on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(29,34,52,.14)}
+.login-tab:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+:root[data-theme="dark"] .login-tab.is-on{background:var(--accent-soft);color:var(--acid);box-shadow:none}
+.login-qr{display:flex;flex-direction:column;align-items:center;gap:12px;margin:2px 0 6px}
+/* o cartão do QR continua branco no tema escuro: código invertido não é lido por toda câmera */
+.login-qr-card{
+  width:min(250px,100%);padding:14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;
+  box-shadow:4px 4px 0 rgba(45,60,232,.16);display:flex;flex-direction:column;gap:10px;
+}
+.login-qr-box{width:100%;aspect-ratio:1/1;background:#fff}
+.login-qr-box svg{display:block;width:100%;height:100%}
+.login-qr-url{font-family:var(--serif);font-size:12px;color:#4f586b;text-align:center;word-break:break-all}
+.login-qr-hint{font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.5;max-width:32ch}
+/* no celular o QR não serve (é o próprio aparelho que leria): o seletor some e sobra RA e senha */
+.login-card.only-senha .login-tabs{display:none}
+.login-card.only-senha .login-tabs + #paneSenha{margin-top:0}
+/* convite para baixar o APK, logo abaixo do cartão de login */
+.login-app{
+  display:flex;align-items:center;gap:12px;max-width:510px;margin:16px auto 0;
+  padding:12px 16px;border:1.5px dashed var(--rule);border-radius:4px;
+  background:var(--paper);color:var(--ink);text-decoration:none;
+  transition:border-color .18s ease,transform .18s ease;
+}
+.login-app:hover{border-color:var(--stamp);transform:translateY(-1px)}
+.login-app-ico{
+  flex:0 0 auto;width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  background:var(--stamp);color:var(--paper);font-size:16px;line-height:1;
+}
+.login-app-txt{display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.login-app-txt b{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.01em}
+.login-app-txt small{font-size:11.5px;color:var(--ink-soft);letter-spacing:.02em}
+/* Dentro do app instalado (TWA/PWA em tela cheia) não faz sentido oferecer o APK:
+   quem está ali já instalou. display-mode pega Android/iOS; .app-instalado cobre iOS antigo. */
+@media (display-mode: standalone){
+  .login-app,.header-user .app-link{display:none !important}
+}
+.app-instalado .login-app,.app-instalado .header-user .app-link{display:none !important}
 .skel{background:var(--paper-2)}
 .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%)}
 :root[data-theme="dark"] .skel::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.1) 50%,transparent 70%)}
@@ -857,10 +922,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 :root[data-theme="dark"] .btn:hover{border-color:var(--acid);color:var(--acid)}
 :root[data-theme="dark"] .btn.primary{background:var(--acid);border-color:var(--acid);color:#151a29}
 :root[data-theme="dark"] .btn.primary:hover{background:#d8f76a;border-color:#d8f76a;color:#151a29}
-:root[data-theme="dark"] .field input,
-:root[data-theme="dark"] .busca-bar input{background:rgba(0,0,0,.28);border:1px solid var(--line-soft)}
-:root[data-theme="dark"] .field input:focus,
-:root[data-theme="dark"] .busca-bar input:focus{border-color:var(--acid);box-shadow:0 0 0 3px rgba(201,237,88,.14)}
+:root[data-theme="dark"] .field input{background:rgba(0,0,0,.28);border:1px solid var(--line-soft)}
+/* a barra de busca já é a caixa do campo no escuro: o input não desenha outra por dentro
+   (era o "quadrado preto" aparecendo dentro do campo de filtro do catálogo) */
+:root[data-theme="dark"] .busca-bar input{background:transparent;border:none}
+:root[data-theme="dark"] .field input:focus{border-color:var(--acid);box-shadow:0 0 0 3px rgba(201,237,88,.14)}
+:root[data-theme="dark"] .busca-bar:focus-within{border-color:var(--acid);box-shadow:0 0 0 3px rgba(201,237,88,.14)}
 :root[data-theme="dark"] .theme-toggle,
 :root[data-theme="dark"] .header-user .sair{border:1px solid var(--line);background:rgba(255,255,255,.04)}
 :root[data-theme="dark"] .breadcrumb a,
@@ -932,3 +999,148 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* as prateleiras do catálogo não mostram barra: têm setas no desktop e swipe no celular */
 .trilho{scrollbar-width:none;-ms-overflow-style:none}
 .trilho::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---------- Editor de capa (admin → Livros) ---------- */
+.capa-edit{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:6px}
+.capa-edit .capa-preview-card{margin:0;width:124px}
+.capa-edit .capa-preview-card img{width:124px;height:186px;object-fit:cover;border-radius:6px;
+  border:1px solid var(--line-soft);background:var(--paper-2);display:block}
+.capa-edit .capa-preview-card figcaption{font-size:12px;color:var(--ink-soft);margin-top:6px}
+.capa-edit-controles{flex:1 1 280px;min-width:240px;display:flex;flex-direction:column;gap:10px}
+.capa-edit-controles input[type="text"],.capa-edit-controles input:not([type]){width:100%}
+
+
+/* ============================================================
+   Camada mobile (ajuste fino para celular) — 26/11/2026
+   Regras no fim do arquivo para vencer as camadas anteriores.
+   ============================================================ */
+@media (max-width:700px){
+  /* --- faixa e cabeçalho compactos --- */
+  /* o link do cartaz com QR também só faz sentido no PC — o de privacidade NUNCA some
+     (é a porta para a LGPD em qualquer tela, inclusive no celular) */
+  .foot-link:not(.foot-lgpd){display:none}
+  .login-app{margin-top:12px;padding:10px 12px}
+  .header-user .app-link{font-size:10px;min-height:38px;padding:6px 8px}
+  .ribbon{
+    font-size:9.5px;letter-spacing:.05em;padding:7px 14px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  header{
+    padding:14px 16px 12px;gap:10px;align-items:flex-start;
+  }
+  header .brand{gap:10px}
+  /* o selo é só o "J." (font-size:0 esconde o texto do <div>); manter assim no celular */
+  header .brand .stamp{width:46px;height:46px;font-size:0;line-height:1}
+  header .brand .stamp::before{font-size:23px}
+  header .brand h1{font-size:20px;letter-spacing:-.02em}
+  header .brand .sub{font-size:9.5px;letter-spacing:.08em}
+  header{position:relative}
+  header .regno{
+    width:100%;display:flex;flex-direction:row;align-items:center;
+    justify-content:flex-start;gap:8px;flex-wrap:wrap;
+  }
+  header .header-user{margin-right:auto}
+  /* tema vai para o canto da linha da marca, liberando a linha do usuário */
+  header .theme-toggle{position:absolute;top:14px;right:16px;margin:0}
+  header .brand{padding-right:104px}
+  /* aviso de solicitações pendentes vira uma faixa própria */
+  header .pill.solic{flex:1 1 100%;order:3;justify-content:center}
+  header .regno br{display:none}
+  header .header-user{gap:6px;flex-wrap:wrap;justify-content:flex-start}
+  header .header-user .pill{font-size:9px;letter-spacing:.06em;padding:3px 7px}
+  header .regno .pill,header .regno .sair,header .theme-toggle,header .serie-tag{
+    min-height:34px;display:inline-flex;align-items:center;justify-content:center;
+  }
+  header .header-user .sair{font-size:9px;letter-spacing:.1em;padding:4px 9px}
+  header .theme-toggle{font-size:9.5px;letter-spacing:.08em;padding:6px 11px;white-space:nowrap}
+  header .theme-toggle #themeIcon{display:none}   /* o glifo ☾ não existe na fonte: fica só o texto */
+
+  .wrap{padding:18px 16px 40px}
+
+  /* --- barra de busca --- */
+  .toolbar-cat{
+    display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;
+  }
+  .toolbar-cat .busca-bar{
+    grid-column:1/-1;min-width:0;border:1px solid var(--line-soft);border-radius:9px;
+    padding:10px 12px;background:var(--paper);
+  }
+  .toolbar-cat .busca-bar label{display:none}
+  .toolbar-cat .busca-bar input{font-size:16px}        /* 16px evita o zoom do iOS */
+  .toolbar-cat select{width:100%;font-size:14px;padding:10px 8px}
+  .toolbar-cat #btnBuscar{justify-self:end;min-width:96px}
+
+  /* --- grade e prateleiras --- */
+  .grid-livros{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  .livro-card .cover .t{font-size:12.5px}
+  .livro-card .meta .t{font-size:13px}
+  .livro-card .meta .a{font-size:11px}
+  .livro-card .meta .row{font-size:10.5px}
+  .trilho{gap:12px}
+  .trilho > .livro-card{flex:0 0 42vw;max-width:168px}
+
+  /* --- ficha do livro --- */
+  .detalhe{flex-direction:column;gap:22px}
+  .detalhe .capa-wrap{align-self:center}
+  .detalhe .capa-wrap .cover.lg{width:min(58vw,220px);animation:none}
+  .detalhe .capa-wrap .cover.lg .t{font-size:16px}
+  .detalhe .capa-wrap .cover.lg .a{font-size:9.5px}
+  .detalhe .info h2{font-size:25px;line-height:1.12;letter-spacing:-.03em}
+  .detalhe .info .autor{font-size:14px}
+  .selo{right:2px;top:2px;font-size:8.5px;letter-spacing:.1em;padding:4px 8px}
+  .breadcrumb{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ação principal sempre à mão: barra fixa no rodapé da ficha */
+  .detalhe .info > div:last-of-type{
+    position:sticky;bottom:0;z-index:5;
+    margin:0 -16px -8px !important;padding:12px 16px !important;
+    background:var(--paper);border-top:1px solid var(--line-soft);
+    box-shadow:0 -6px 18px rgba(0,0,0,.08);
+  }
+  .detalhe .info > div:last-of-type #btnAlugar{width:100%;min-width:0 !important}
+  .detalhe .info > div:last-of-type .hint{font-size:11px !important;margin:0}
+
+  /* --- títulos de página e cartões --- */
+  .page-head h2{font-size:27px;letter-spacing:-.04em}
+  .page-head .sub{font-size:12.5px}
+  .card{padding:16px 14px}
+  .card h3{font-size:16px}
+
+  /* --- alvos de toque --- */
+  .btn,.btn.primary,.btn.sm{min-height:40px}
+  .btn.primary{min-height:46px;font-size:14.5px}
+  .field input,.field select,.field textarea{font-size:16px;padding:11px 12px}
+  .field label{font-size:9.5px}
+
+  /* --- tabelas do admin: rolam na horizontal dentro do cartão --- */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
+  .table{font-size:12.5px}
+  .table th,.table td{padding:8px 8px;white-space:nowrap}
+  .table td.t-title{white-space:normal;min-width:150px}
+
+  /* --- login --- */
+  .login-wrap{padding:22px 16px 34px;gap:18px}
+  .login-showcase .showcase-kicker{font-size:10px}
+  .login-showcase h2{font-size:clamp(26px,7.6vw,32px);line-height:1.06;margin:12px 0 8px;letter-spacing:-.04em}
+  .showcase-copy{display:none}
+  .login-card{padding:22px 18px 20px;max-width:100%}
+  .login-card h2{font-size:22px}
+  .login-card .intro{font-size:13px}
+  .login-matrix-band{opacity:.45}
+
+
+  /* --- tabela de livros do admin: vira lista enxuta (sem capa, gênero e exemplares) --- */
+  #tabelaLivros{min-width:0;width:100%}
+  #tabelaLivros th:nth-child(1),#tabelaLivros td:nth-child(1),
+  #tabelaLivros th:nth-child(4),#tabelaLivros td:nth-child(4),
+  #tabelaLivros th:nth-child(5),#tabelaLivros td:nth-child(5){display:none}
+  #tabelaLivros th,#tabelaLivros td{padding:10px 6px;white-space:normal}
+  #tabelaLivros .actions{flex-direction:column;gap:6px;align-items:stretch}
+  #tabelaLivros .actions .btn{width:100%}
+
+  /* --- rodapé --- */
+  footer{padding:16px 16px 22px;font-size:10.5px}
+}
+
+/* O atributo hidden precisa vencer regras de layout (pill de solicitações, previews). */
+[hidden]{display:none !important}
