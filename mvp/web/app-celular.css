@@ -1,0 +1,574 @@
+/* ============================================================
+   Jacoteca · camada de aplicativo (celular)
+   ------------------------------------------------------------
+   A página continua sendo a mesma (mesmo HTML/JS do site), mas
+   quando aberta num celular — navegador ou app instalado — ela
+   passa a se comportar como aplicativo:
+
+   · barra de aplicativo fixa (56 px) com título que troca de
+     marca para nome da tela ao rolar (padrão "large title")
+   · barra de navegação inferior com 3–4 destinos (Material 3:
+     nunca mais de 5) e alvo de toque de 44–56 px
+   · superfícies macias (raio 18, hairline, sombra curta) no
+     lugar dos quadros de papel com contorno e sombra deslocada
+   · controles com altura mínima de 44 px e feedback de toque
+   · folha inferior (bottom sheet) para a conta e para os
+     diálogos, com área segura do aparelho respeitada
+   · entrada de texto com 16 px (o iOS não dá zoom sozinho)
+
+   Carregado depois de estilo.css e só age sob body.modo-app,
+   que o app-celular.js liga em telas de até 860 px ou no modo
+   instalado (standalone/TWA). O desktop não muda em nada.
+   ============================================================ */
+
+body.modo-app{
+  --app-bar: 56px;
+  --app-tab: 60px;
+  --app-raio: 18px;
+  --app-raio-sm: 12px;
+  --app-surface: #fffdf7;
+  --app-surface-2: #f1eee4;
+  --app-line: rgba(29,34,52,.10);
+  --app-line-2: rgba(29,34,52,.16);
+  --app-muted: #6b7286;
+  --app-sombra: 0 1px 2px rgba(20,24,40,.05), 0 10px 26px rgba(20,24,40,.06);
+  --app-sombra-alta: 0 10px 40px rgba(20,24,40,.18);
+  padding-top: calc(var(--app-bar) + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(var(--app-tab) + env(safe-area-inset-bottom, 0px) + 10px);
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:root[data-theme="dark"] body.modo-app{
+  --app-surface: #1b2232;
+  --app-surface-2: #232b3d;
+  --app-line: rgba(223,221,204,.12);
+  --app-line-2: rgba(223,221,204,.20);
+  --app-muted: #a4abbe;
+  --app-sombra: 0 1px 2px rgba(0,0,0,.30), 0 12px 30px rgba(0,0,0,.30);
+  --app-sombra-alta: 0 10px 40px rgba(0,0,0,.55);
+}
+/* telas onde o app não tem casca (login, privacidade) */
+body.modo-app.sem-chrome{ padding-top: 0; padding-bottom: 0; }
+
+/* ---------- o site deixa de aparecer ---------- */
+body.modo-app .ribbon,
+body.modo-app > header,
+body.modo-app > footer{ display: none !important; }
+
+/* ---------- barra de aplicativo ---------- */
+.jc-bar{
+  position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+  height: calc(var(--app-bar) + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 8px 0;
+  display: flex; align-items: center; gap: 4px;
+  background: transparent; border-bottom: 1px solid transparent;
+  transition: background-color .2s ease, border-color .2s ease, backdrop-filter .2s ease;
+  font-family: var(--body);
+}
+.jc-bar.is-compacta{
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  border-bottom-color: var(--app-line);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+@supports not (backdrop-filter: blur(2px)){
+  .jc-bar.is-compacta{ background: var(--paper); }
+}
+.jc-bar-titulo{
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  padding: 0 4px; height: 100%;
+}
+.jc-marca{ display: flex; align-items: center; gap: 9px; transition: opacity .16s ease, transform .16s ease; }
+.jc-marca b{ font-family: var(--serif); font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.jc-selo{
+  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: var(--stamp); color: var(--paper);
+  font-family: var(--serif); font-size: 14px; font-weight: 700; line-height: 1;
+}
+.jc-rotulo{
+  position: absolute; left: 16px; right: 120px;
+  font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.jc-bar.is-compacta .jc-marca{ opacity: 0; transform: translateY(-6px); pointer-events: none; }
+.jc-bar.is-compacta .jc-rotulo{ opacity: 1; transform: none; }
+.jc-bar-btn{
+  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
+  border: none; background: transparent; color: var(--ink); border-radius: 12px;
+  cursor: pointer; padding: 0;
+}
+.jc-bar-btn:active{ background: var(--app-surface-2); }
+.jc-bar-btn svg{ width: 22px; height: 22px; }
+.jc-voltar[hidden]{ display: none; }
+.jc-avatar{
+  width: 44px; height: 44px; margin: 0 2px; border-radius: 50%;
+  background: var(--app-surface-2); color: var(--ink);
+  border: 1px solid var(--app-line-2);
+  font-family: var(--body); font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+}
+.jc-avatar:active{ transform: scale(.94); }
+
+/* ---------- barra de navegação inferior ---------- */
+.jc-tabs{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  height: calc(var(--app-tab) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  border-top: 1px solid var(--app-line);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+@supports not (backdrop-filter: blur(2px)){
+  .jc-tabs{ background: var(--paper); }
+}
+.jc-tab{
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; text-decoration: none; color: var(--app-muted); border: none; background: none;
+  font-family: var(--body); font-size: 10.5px; font-weight: 600; letter-spacing: .01em;
+  padding: 6px 2px 8px; cursor: pointer; min-width: 0;
+}
+.jc-tab svg{ width: 23px; height: 23px; }
+.jc-tab[aria-current="page"]{ color: var(--ink); }
+.jc-tab[aria-current="page"]::before{
+  content: ""; position: absolute; top: 2px; width: 26px; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--stamp);
+}
+.jc-tab:active{ transform: scale(.96); }
+.jc-tab-lbl{ line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.jc-tab-badge{
+  position: absolute; top: 5px; left: 50%; margin-left: 4px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+  display: grid; place-items: center; line-height: 1;
+}
+
+/* ---------- folha inferior (conta e diálogos) ---------- */
+.jc-scrim{
+  position: fixed; inset: 0; z-index: 90; background: rgba(14,18,32,.44);
+  opacity: 0; transition: opacity .22s ease;
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.jc-scrim.aberto{ opacity: 1; }
+:root[data-theme="dark"] .jc-scrim{ background: rgba(0,0,0,.62); }
+.jc-folha{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
+  background: var(--app-surface); color: var(--ink);
+  border-radius: 26px 26px 0 0; border-top: 1px solid var(--app-line);
+  box-shadow: var(--app-sombra-alta);
+  padding: 8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+  transform: translateY(102%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  font-family: var(--body);
+}
+.jc-folha.aberta{ transform: none; }
+.jc-puxador{
+  width: 40px; height: 4px; border-radius: 4px; background: var(--app-line-2);
+  margin: 4px auto 14px;
+}
+.jc-conta-topo{ display: flex; align-items: center; gap: 14px; padding: 0 4px 16px; }
+.jc-conta-avatar{
+  width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+  background: var(--stamp); color: var(--paper);
+  font-family: var(--serif); font-size: 19px; font-weight: 700;
+}
+.jc-conta-topo b{ display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.jc-conta-sub{ font-size: 12.5px; color: var(--app-muted); margin-top: 3px; line-height: 1.45; }
+.jc-lista{ border-top: 1px solid var(--app-line); }
+.jc-linha{
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 54px; padding: 12px 4px; border: none; border-bottom: 1px solid var(--app-line);
+  background: none; color: var(--ink); font-family: var(--body); font-size: 15px;
+  text-align: left; text-decoration: none; cursor: pointer;
+}
+.jc-linha svg{ width: 20px; height: 20px; color: var(--app-muted); flex-shrink: 0; }
+.jc-linha span{ flex: 1; }
+.jc-linha small{ color: var(--app-muted); font-size: 13px; }
+.jc-linha:active{ background: var(--app-surface-2); }
+.jc-sair{
+  width: 100%; min-height: 50px; margin-top: 16px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--warn); font-family: var(--body); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.jc-sair:active{ background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.jc-verso{
+  text-align: center; font-size: 11.5px; color: var(--app-muted);
+  margin-top: 18px; line-height: 1.6;
+}
+body.jc-travado{ overflow: hidden; }
+
+/* diálogos do app.js (confirmar / pedir texto) viram folha inferior */
+body.modo-app .modal-overlay{ align-items: flex-end; padding: 0; }
+body.modo-app .modal-card{
+  max-width: none; width: 100%; border-radius: 26px 26px 0 0;
+  border: none; border-top: 1px solid var(--app-line);
+  box-shadow: var(--app-sombra-alta); padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  text-align: left; animation: jcFolhaIn .26s cubic-bezier(.2,.8,.2,1) both;
+}
+body.modo-app .modal-card::before{ display: none; }
+body.modo-app .modal-card h3{ font-size: 19px; letter-spacing: -.01em; margin: 0 0 8px; }
+body.modo-app .modal-card p{ font-size: 14.5px; line-height: 1.55; margin-bottom: 18px; }
+body.modo-app .modal-actions{ justify-content: stretch; gap: 10px; }
+body.modo-app .modal-actions .btn{ flex: 1; }
+@keyframes jcFolhaIn{ from{ transform: translateY(18px); opacity: .6 } to{ transform: none; opacity: 1 } }
+
+/* ---------- estrutura ---------- */
+body.modo-app #view.wrap{
+  max-width: none; margin: 0; padding: 12px 16px 26px;
+}
+body.modo-app #view.wrap:has(.login-wrap){ padding: 0; }
+body.modo-app .breadcrumb{ display: none; }
+
+body.modo-app .page-head{
+  display: block; margin: 4px 0 16px;
+}
+body.modo-app .page-head h2{
+  font-family: var(--serif); font-size: 27px; font-weight: 600;
+  line-height: 1.12; letter-spacing: -.03em;
+}
+body.modo-app .page-head .sub{
+  font-size: 12.5px; letter-spacing: 0; color: var(--app-muted); margin-top: 6px; line-height: 1.45;
+}
+body.modo-app .page-head .right{
+  text-align: left; font-size: 12.5px; color: var(--app-muted);
+  margin-top: 10px; line-height: 1.6;
+}
+body.modo-app .page-head .right a,
+body.modo-app .page-head .right button{ margin-top: 10px; }
+
+/* ---------- superfícies ---------- */
+body.modo-app .card{
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  border-radius: var(--app-raio); box-shadow: var(--app-sombra);
+  padding: 16px; margin-bottom: 14px;
+}
+body.modo-app .card::before{ display: none; }
+body.modo-app .card[style*="padding"]{ padding: 6px 16px !important; }
+body.modo-app .card h3{
+  font-family: var(--serif); font-size: 16.5px; font-weight: 600;
+  letter-spacing: -.01em; margin-bottom: 10px;
+}
+body.modo-app .card .hint{ font-size: 12px; font-style: normal; color: var(--app-muted); line-height: 1.5; }
+body.modo-app .stat{
+  border-radius: 16px; box-shadow: var(--app-sombra);
+  background: var(--app-surface); border: 1px solid var(--app-line);
+  padding: 14px 14px 12px;
+}
+body.modo-app .stat::before{ display: none; }
+body.modo-app .stat .n{ font-size: 30px; line-height: 1; letter-spacing: -.02em; }
+body.modo-app .stat.warn .n{ color: var(--warn); }
+body.modo-app .stat .l{ font-size: 11px; letter-spacing: .02em; text-transform: none; margin-top: 6px; line-height: 1.3; }
+body.modo-app .stat-grid{ grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+
+/* ---------- botões ---------- */
+body.modo-app .btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border-radius: 13px;
+  border: 1px solid var(--app-line-2); background: var(--app-surface); color: var(--ink);
+  font-family: var(--body); font-size: 15px; font-weight: 600;
+  letter-spacing: 0; text-transform: none; line-height: 1.1;
+  transition: transform .14s ease, background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+body.modo-app .btn:active{ transform: scale(.97); }
+body.modo-app .btn:hover{ background: var(--app-surface); color: var(--ink); }
+body.modo-app .btn.primary{ background: var(--ink); color: var(--paper); border-color: transparent; }
+body.modo-app .btn.primary:hover{ background: var(--stamp); color: var(--paper); }
+body.modo-app .btn.sm{ min-height: 40px; padding: 0 14px; font-size: 13.5px; border-radius: 11px; }
+body.modo-app .btn:focus-visible,
+body.modo-app a:focus-visible,
+body.modo-app .jc-tab:focus-visible{ outline: 2px solid var(--stamp); outline-offset: 2px; }
+body.modo-app .btn.loading{ gap: 9px; }
+body.modo-app .btn.loading::after{ content: ""; width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid currentColor; border-top-color: transparent; animation: jcGira .7s linear infinite; }
+@keyframes jcGira{ to{ transform: rotate(360deg) } }
+body.modo-app .span-link{ font-size: 13.5px; border-bottom: 1px solid var(--app-line-2); text-decoration: none; }
+body.modo-app .user-actions{ display: none; }
+
+/* ---------- etiquetas ---------- */
+body.modo-app .tag,
+body.modo-app .badge,
+body.modo-app .pill,
+body.modo-app .serie-tag{
+  border-radius: 999px; letter-spacing: .02em; text-transform: none;
+  font-size: 11.5px; padding: 4px 10px; border: 1px solid var(--app-line-2);
+  color: var(--app-muted); background: transparent;
+}
+body.modo-app .badge{ font-size: 11px; font-weight: 600; }
+body.modo-app .badge.ativo{ color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent); }
+body.modo-app .badge.atrasado{ color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 10%, transparent); }
+body.modo-app .badge.devolvido{ color: var(--app-muted); }
+body.modo-app .list-item .info .d b[style*="--stamp"]{ color: var(--warn) !important; }
+body.modo-app .serie-tag{ color: var(--ink); font-weight: 600; }
+
+/* ---------- formulários ---------- */
+body.modo-app .field{ margin-bottom: 14px; }
+body.modo-app .field label{
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: var(--app-muted); margin-bottom: 6px;
+}
+body.modo-app .field input,
+body.modo-app .field select,
+body.modo-app .field textarea{
+  width: 100%; height: 48px; border: 1px solid var(--app-line-2); border-radius: 12px;
+  background: var(--app-surface); color: var(--ink);
+  font-family: var(--body); font-size: 16px; padding: 0 13px;
+  -webkit-appearance: none; appearance: none;
+}
+body.modo-app .field textarea{ height: auto; min-height: 96px; padding: 12px 13px; line-height: 1.5; font-size: 15px; }
+body.modo-app .field input:focus,
+body.modo-app .field select:focus,
+body.modo-app .field textarea:focus{ border-color: var(--stamp); outline: none; }
+body.modo-app .field .hint{ font-size: 11.5px; font-style: normal; color: var(--app-muted); line-height: 1.45; margin-top: 5px; }
+body.modo-app .field input::placeholder{ font-style: normal; color: var(--app-muted); opacity: .85; }
+body.modo-app .form-grid,
+body.modo-app .config-grid{ grid-template-columns: 1fr; gap: 0; }
+
+/* ---------- catálogo ---------- */
+body.modo-app .toolbar-cat{
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+  position: sticky; top: calc(var(--app-bar) + env(safe-area-inset-top, 0px) - 1px); z-index: 30;
+  margin: 0 -16px 18px; padding: 10px 16px 12px;
+  border-bottom: 1px solid var(--app-line);
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+@supports not (backdrop-filter: blur(2px)){ body.modo-app .toolbar-cat{ background: var(--paper); } }
+body.modo-app .busca-bar{
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 9px;
+  height: 46px; padding: 0 14px; border: 1px solid var(--app-line-2); border-radius: 13px;
+  background: var(--app-surface);
+}
+body.modo-app .busca-bar label{ display: block; font-size: 0; width: 18px; height: 18px; flex: 0 0 18px; }
+body.modo-app .busca-bar label::before{
+  content: ""; display: block; width: 18px; height: 18px;
+  background: currentColor; color: var(--app-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.2-3.2'/%3E%3C/svg%3E") center/18px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.2-3.2'/%3E%3C/svg%3E") center/18px no-repeat;
+}
+body.modo-app .busca-bar input{ height: 44px; font-size: 16px; font-style: normal; border: none; }
+body.modo-app .busca-bar input::placeholder{ font-style: normal; color: var(--app-muted); }
+body.modo-app .toolbar-cat .select-classico{
+  height: 44px; border-radius: 12px; border: 1px solid var(--app-line-2);
+  background: var(--app-surface); color: var(--ink); font-size: 14px; padding: 0 34px 0 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b7286' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+body.modo-app .toolbar-cat .btn{ min-height: 44px; padding: 0 16px; font-size: 14px; }
+body.modo-app .prateleira{ margin-bottom: 22px; }
+body.modo-app .prateleira-head h3{ font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+body.modo-app .prateleira-sub{ font-size: 12px; color: var(--app-muted); margin-top: 3px; }
+body.modo-app .prateleira-setas{ display: none; }
+body.modo-app .trilho{
+  display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x proximity; scroll-padding-left: 16px; -webkit-overflow-scrolling: touch;
+  margin: 12px -16px 0; padding: 2px 16px 6px;
+  scrollbar-width: none;
+}
+body.modo-app .trilho::-webkit-scrollbar{ display: none; }
+body.modo-app .trilho .livro-card{ flex: 0 0 124px; min-width: 0; max-width: 124px; scroll-snap-align: start; }
+body.modo-app .livro-card{ cursor: pointer; transition: transform .14s ease; }
+body.modo-app .livro-card:active{ transform: scale(.97); }
+body.modo-app .livro-card .cover{
+  border-radius: 10px; border: 1px solid rgba(0,0,0,.22);
+  box-shadow: 0 4px 12px rgba(30,24,16,.18), inset 0 0 0 3px rgba(0,0,0,.12);
+}
+body.modo-app .livro-card .cover::after{ display: none; }
+body.modo-app .livro-card .cover:hover{ transform: none; box-shadow: 0 4px 12px rgba(30,24,16,.18), inset 0 0 0 3px rgba(0,0,0,.12); }
+body.modo-app .livro-card .meta{ padding-top: 8px; }
+body.modo-app .livro-card .meta .t{
+  font-family: var(--body); font-style: normal; font-size: 14px; font-weight: 600;
+  line-height: 1.25; letter-spacing: -.01em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+body.modo-app .livro-card .meta .a{ font-size: 12px; color: var(--app-muted); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.modo-app .livro-card .meta .row{ margin-top: 6px; gap: 8px; }
+body.modo-app .livro-card .meta .tag{ font-size: 10.5px; padding: 2px 8px; }
+body.modo-app .livro-card .meta .disp{ font-size: 11px; font-weight: 600; }
+body.modo-app .livro-card .meta .disp.esgotado{ color: var(--warn); }
+body.modo-app .grid-livros{ grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+body.modo-app .grid-livros .livro-card .cover{ border-radius: 10px; }
+body.modo-app .paginacao, body.modo-app #paginacao{ display: flex; gap: 8px; justify-content: center; margin: 22px 0 4px; }
+
+/* ---------- ficha do livro ---------- */
+body.modo-app .detalhe{ flex-direction: column; gap: 18px; align-items: stretch; }
+body.modo-app .detalhe .capa-wrap{ align-self: center; }
+body.modo-app .detalhe .capa-wrap .cover.lg{
+  width: min(46vw, 172px); padding: 18px 12px 14px; border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(30,24,16,.28), inset 0 0 0 3px rgba(0,0,0,.14);
+}
+body.modo-app .detalhe .capa-wrap .cover.lg::after{ display: none; }
+body.modo-app .detalhe .capa-wrap .cover.lg:hover{ transform: none; }
+body.modo-app .detalhe .capa-wrap .cover.lg .t{ font-size: 15px; }
+body.modo-app .detalhe .capa-wrap .cover.lg .a{ font-size: 9px; }
+body.modo-app .selo{
+  position: static; display: inline-flex; align-items: center; gap: 6px;
+  margin: 12px auto 0; transform: none; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); border-width: 1px;
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  font-size: 11.5px; font-weight: 600; letter-spacing: .02em; text-transform: none;
+  padding: 5px 12px; box-shadow: none;
+}
+body.modo-app .detalhe .capa-wrap{ display: flex; flex-direction: column; align-items: center; }
+body.modo-app .detalhe .info{ min-width: 0; }
+body.modo-app .detalhe .info h2{ font-size: 25px; line-height: 1.14; letter-spacing: -.03em; }
+body.modo-app .detalhe .info .autor{ font-size: 14px; color: var(--app-muted); margin-top: 4px; }
+body.modo-app .detalhe .info .tags{ margin-top: 10px; }
+body.modo-app .ficha-linha{ border-bottom: 1px solid var(--app-line); font-size: 14px; padding: 10px 0; }
+body.modo-app .ficha-linha .k{ font-size: 13px; }
+/* ação principal: barra fixa acima da navegação (padrão de tela de detalhe) */
+body.modo-app .detalhe .info{ padding-bottom: 96px; }
+body.modo-app .detalhe .info > div:has(#btnAlugar){
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--app-tab) + env(safe-area-inset-bottom, 0px));
+  z-index: 65; display: flex; flex-direction: column; gap: 7px; align-items: stretch;
+  margin: 0; padding: 10px 16px 11px;
+  background: var(--paper);
+  border-top: 1px solid var(--app-line);
+  box-shadow: 0 -10px 24px -16px rgba(20,24,40,.35);
+}
+body.modo-app .detalhe .info > div:has(#btnAlugar) .hint{
+  font-size: 11px; line-height: 1.3; font-style: normal; text-align: left; color: var(--app-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.modo-app #btnAlugar{
+  width: 100% !important; min-width: 0 !important; height: 52px; padding: 0 16px !important;
+  font-size: 16px !important; border-radius: 15px;
+}
+body.modo-app #prazoHint{ font-size: 11.5px; text-align: center; font-style: normal; color: var(--app-muted); }
+body.modo-app #avalMinha, body.modo-app #avalLista{ font-size: 13px; }
+
+/* ---------- listas (empréstimos, admin) ---------- */
+body.modo-app .list-item{
+  display: grid; grid-template-columns: 46px minmax(0,1fr) auto;
+  align-items: start; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--app-line);
+}
+body.modo-app .list-item > .cover,
+body.modo-app .list-item > div:first-child{ grid-row: span 2; }
+body.modo-app .list-item .cover.sm{ width: 46px; padding: 5px 3px; border-radius: 6px; }
+body.modo-app .list-item .info .t{
+  font-family: var(--body); font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: -.01em;
+  line-height: 1.25;
+}
+body.modo-app .list-item .info .a{ font-size: 12.5px; color: var(--app-muted); margin-top: 2px; }
+body.modo-app .list-item .info .d{ font-size: 12.5px; color: var(--app-muted); margin-top: 6px; line-height: 1.5; }
+body.modo-app .list-item .badge{ justify-self: end; }
+body.modo-app .list-item > div:last-child:not(.info){ grid-column: 2 / -1; margin-top: 8px; }
+body.modo-app .list-item > div:last-child:not(.info) .btn{ width: 100%; }
+body.modo-app .empty{ padding: 26px 8px; font-style: normal; font-size: 13.5px; color: var(--app-muted); }
+body.modo-app .result-box{ border-radius: 14px; border: 1px solid var(--app-line); padding: 12px 14px; }
+body.modo-app .rank-item{ font-size: 14px; padding: 11px 0; border-bottom: 1px solid var(--app-line); }
+
+/* ---------- tabelas do admin ---------- */
+body.modo-app .table-wrap{
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 0 -16px; padding: 0 16px;
+  background:
+    linear-gradient(to right, var(--app-surface) 30%, rgba(255,255,255,0)) left/24px 100% no-repeat,
+    linear-gradient(to left, var(--app-surface) 30%, rgba(255,255,255,0)) right/24px 100% no-repeat;
+}
+body.modo-app .table th{ font-size: 10.5px; letter-spacing: .06em; padding: 8px 10px; white-space: nowrap; border-bottom: 1px solid var(--app-line); }
+body.modo-app .table td{ font-size: 13px; padding: 12px 10px; border-bottom: 1px solid var(--app-line); white-space: nowrap; }
+body.modo-app .table .t-title{ font-family: var(--body); font-style: normal; font-size: 13.5px; font-weight: 600; }
+body.modo-app .table .actions .btn{ min-height: 36px; font-size: 12.5px; padding: 0 11px; }
+body.modo-app .tabs{ display: none; }
+body.modo-app .dash-cols{ grid-template-columns: 1fr !important; gap: 0 !important; }
+body.modo-app .capa-preview-card img{ height: 120px; }
+
+/* ---------- painel do bibliotecário em seções ---------- */
+body.modo-app .dash-shell{ grid-template-columns: minmax(0,1fr); gap: 14px; }
+body.modo-app .dash-nav{
+  position: sticky; top: calc(var(--app-bar) + env(safe-area-inset-top, 0px) - 1px); z-index: 30;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -16px 16px; padding: 10px 16px;
+  border-bottom: 1px solid var(--app-line);
+  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+body.modo-app .dash-nav::-webkit-scrollbar{ display: none; }
+body.modo-app .dash-nav-title{ display: none; }
+body.modo-app .dash-nav-link{
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--app-line-2); background: var(--app-surface);
+  font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+body.modo-app .dash-nav-link.is-on{ background: var(--ink); color: var(--paper); border-color: transparent; }
+body.modo-app .dash-nav-link b{ background: var(--accent); color: #fff; border-radius: 999px;
+  min-width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 10.5px; padding: 0 5px; }
+body.modo-app .dash-sec{ scroll-margin-top: calc(var(--app-bar) + 58px); margin-bottom: 20px; }
+body.modo-app .dash-sec-head h3{ font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+body.modo-app .dash-sec-head .hint{ font-size: 12px; color: var(--app-muted); }
+body.modo-app .dash-topo-acoes{ justify-content: stretch; gap: 8px; margin-top: 10px; }
+body.modo-app .dash-topo-acoes .btn,
+body.modo-app .dash-topo-acoes .span-link{ flex: 1; }
+
+/* ---------- login (onboarding do app) ---------- */
+body.modo-app .login-wrap{
+  display: flex; flex-direction: column; gap: 18px;
+  min-height: 100dvh; justify-content: center;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 18px calc(28px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto;
+}
+body.modo-app .login-matrix-band{ display: none; }
+body.modo-app .login-showcase{ order: 1; padding: 0; }
+body.modo-app .showcase-kicker{
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--stamp);
+  margin-bottom: 10px;
+}
+body.modo-app .login-showcase h2{
+  font-family: var(--serif); font-size: 27px; line-height: 1.14; letter-spacing: -.03em; margin: 0 0 10px;
+}
+body.modo-app .login-showcase h2 span{ display: block; font-size: 15.5px; font-weight: 400; letter-spacing: 0;
+  color: var(--app-muted); margin-top: 8px; line-height: 1.4; }
+body.modo-app .showcase-copy{ font-size: 13px; line-height: 1.55; color: var(--app-muted); }
+body.modo-app .login-card-scene{ order: 2; }
+body.modo-app .login-card{
+  max-width: none; border-radius: 20px; border: 1px solid var(--app-line);
+  box-shadow: var(--app-sombra); background: var(--app-surface); padding: 20px;
+}
+body.modo-app .login-card::before{ display: none; }
+body.modo-app .login-card h2{ font-size: 20px; letter-spacing: -.02em; }
+body.modo-app .login-card .intro{ font-size: 13px; line-height: 1.5; color: var(--app-muted); }
+body.modo-app .login-tabs{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
+  background: var(--app-surface-2); border-radius: 13px; border: none; margin-bottom: 18px;
+}
+body.modo-app .login-tab{
+  min-height: 38px; border-radius: 10px; border: none; background: transparent;
+  font-size: 13.5px; font-weight: 600; color: var(--app-muted);
+}
+body.modo-app .login-tab.is-on{ background: var(--app-surface); color: var(--ink); box-shadow: 0 1px 3px rgba(20,24,40,.10); }
+body.modo-app #loginBtn{ height: 50px; border-radius: 14px; font-size: 16px; width: 100%; }
+body.modo-app .login-foot{ font-size: 11.5px; color: var(--app-muted); }
+body.modo-app .login-app{
+  border-radius: 14px; border: 1px solid var(--app-line); background: transparent;
+  min-height: 56px; padding: 10px 14px;
+}
+body.modo-app .login-privacy{ font-size: 11.5px; line-height: 1.5; color: var(--app-muted); }
+
+/* ---------- avisos ---------- */
+body.modo-app #toastZone{ bottom: calc(var(--app-tab) + env(safe-area-inset-bottom, 0px) + 14px) !important; left: 14px !important; right: 14px !important; }
+body.modo-app #toastZone > *{ border-radius: 14px; }
+
+@media (prefers-reduced-motion: reduce){
+  .jc-folha, .jc-bar, .jc-marca, .jc-rotulo{ transition: none !important; }
+  body.modo-app .view.active, body.modo-app .view.leave{ animation: none !important; }
+}
+
+/* hidden vence o display declarado (barra e abas em telas sem casca) */
+body.modo-app .jc-bar[hidden],
+body.modo-app .jc-tabs[hidden],
+body.modo-app .jc-folha[hidden],
+body.modo-app .jc-scrim[hidden]{ display: none !important; }
