@@ -726,6 +726,11 @@ footer{
 .login-card-scene{
   position:relative;isolation:isolate;z-index:1;width:100%;max-width:510px;margin:0 auto;
 }
+/* A coluna do cartão e a coluna de apresentação são caixas transparentes que ocupam a altura
+   toda: sem isso elas engoliam o mouse e só as letras da esquerda reagiam ao hover. */
+.login-card-scene{pointer-events:none}
+.login-card-scene .login-card{pointer-events:auto}
+.login-showcase{pointer-events:none}
 /* A faixa cobre exatamente o miolo entre a borda do header e a linha do footer. */
 .login-matrix-band{
   position:absolute;z-index:0;top:0;bottom:0;left:50%;
