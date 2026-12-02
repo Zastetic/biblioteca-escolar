@@ -729,7 +729,9 @@ footer{
   position:absolute;z-index:0;top:0;bottom:0;left:50%;
   width:min(1010px,max(100vw,780px));transform:translateX(-50%);
   overflow:hidden;pointer-events:none;
-  clip-path:polygon(0 0,70% 0,100% 100%,32% 100%);
+  /* Sem clip-path: o recorte em diagonal é feito célula a célula pelo app.js, em degraus de
+     40 px, para nenhum ideograma aparecer cortado ao meio. */
+  -webkit-mask-image:none;mask-image:none;
 }
 .kana-matrix{
   position:absolute;inset:0;display:grid;
@@ -741,6 +743,10 @@ footer{
   text-align:center;text-shadow:0 0 5px var(--matrix-glow);user-select:none;
   transition:color .5s,text-shadow .5s;line-height:1;
 }
+/* fora da diagonal: a célula inteira desaparece (nada de letra pela metade) */
+.kana-matrix>span.fora{visibility:hidden;animation:none!important;text-shadow:none}
+/* primeira célula de dentro do degrau: some suave em vez de bloco duro */
+.kana-matrix>span.borda{opacity:.45}
 .kana-matrix>span:nth-child(19n + 2){animation:smooth-pulse 3.5s ease-in-out infinite .2s}
 .kana-matrix>span:nth-child(29n + 1){animation:smooth-pulse 4.1s ease-in-out infinite .7s}
 .kana-matrix>span:nth-child(11n){color:var(--matrix-highlight);animation:smooth-pulse 2.9s ease-in-out infinite 1.1s}

@@ -442,6 +442,42 @@ const App = (() => {
           fragment.appendChild(cell);
         }
         matrix.appendChild(fragment);
+        recortarEmEscadinha(columns);
+      };
+
+      // A faixa tem a borda em diagonal, mas nenhum ideograma pode ser cortado ao meio: em vez
+      // de recortar a caixa com clip-path (que fatiava letra), cada célula da grade decide se
+      // aparece. O limite vira uma ESCADINHA de 40 px — segue a diagonal e respeita a letra.
+      const recortarEmEscadinha = (colunas) => {
+        const largura = matrix.clientWidth;
+        const altura = matrix.clientHeight;
+        const cells = Array.from(matrix.children);
+        if (!largura || !altura || !cells.length) return;
+        // arestas do paralelogramo: esquerda 0% → 32%, direita 70% → 100% (de cima para baixo)
+        const esquerdaEm = (t) => 0.32 * largura * t;
+        const direitaEm = (t) => (0.70 + 0.30 * t) * largura;
+        // bordas da janela em coordenadas da matriz: a faixa é mais larga que a tela em
+        // monitores pequenos e aí a letra era fatiada pela borda do navegador
+        const mr = matrix.getBoundingClientRect();
+        const janelaEsq = -mr.left;
+        const janelaDir = window.innerWidth - mr.left;
+        const fora = cells.map((cell) => {
+          const cx = cell.offsetLeft + cell.offsetWidth / 2;
+          const cy = cell.offsetTop + cell.offsetHeight / 2;
+          const t = Math.min(1, Math.max(0, cy / altura));
+          const dentroDaFaixa = cx >= esquerdaEm(t) && cx <= direitaEm(t);
+          const dentroDaJanela = cell.offsetLeft >= janelaEsq
+            && cell.offsetLeft + cell.offsetWidth <= janelaDir;
+          return !(dentroDaFaixa && dentroDaJanela);
+        });
+        // a última coluna/linha visível antes do degrau fica mais apagada: a escadinha não
+        // termina num bloco duro, some suave — mas sempre com a letra inteira.
+        cells.forEach((cell, i) => {
+          cell.classList.toggle("fora", fora[i]);
+          const vizinhoFora = [i - 1, i + 1, i - colunas, i + colunas]
+            .some((j) => j >= 0 && j < cells.length && fora[j]);
+          cell.classList.toggle("borda", !fora[i] && vizinhoFora);
+        });
       };
       preencherMatriz();
       if ("ResizeObserver" in window) {
