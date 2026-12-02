@@ -166,6 +166,7 @@ def _emprestimo_dict(row, prazo_preparacao_dias: int | None = None, cfg: dict | 
         "aluno_ra": row["aluno_ra"],
         "aluno_nome": row["aluno_nome"],
         "aluno_turma": row["aluno_turma"] if "aluno_turma" in row.keys() else "",
+        "aluno_tipo": row["aluno_tipo"] if "aluno_tipo" in row.keys() else "",
         "status": status,
         "data_solicitacao": row["data_solicitacao"],
         "data_preparado": row["data_preparado"],
@@ -244,7 +245,8 @@ def login(body: LoginBody, request: Request, response: Response):
     return {
         "token": sessao["token"],
         "expira_em": sessao["expira_em"],
-        "usuario": {"ra": dados["ra"], "nome": dados["nome"], "turma": dados["turma"], "is_admin": is_admin},
+        "usuario": {"ra": dados["ra"], "nome": dados["nome"], "turma": dados["turma"],
+                    "tipo": dados.get("tipo", "aluno"), "is_admin": is_admin},
     }
 
 
@@ -747,7 +749,7 @@ def meus_emprestimos(user: dict = Depends(auth.get_usuario)):
         cfg = db.get_config(conn)
         db.expirar_solicitacoes(conn, cfg["prazo_preparacao_dias"])
         rows = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e
               JOIN livros l ON l.id = e.livro_id
               JOIN alunos a ON a.ra = e.aluno_ra
@@ -769,7 +771,7 @@ def listar_emprestimos(
 ):
     """Admin: todos os empréstimos, com busca livre por nome do aluno ou título do livro."""
     sql = """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome,
-                   a.turma AS aluno_turma,
+                   a.turma AS aluno_turma, a.tipo AS aluno_tipo,
                    (SELECT COUNT(*) FROM emprestimos x
                      WHERE x.aluno_ra = e.aluno_ra AND x.status = 'ativo') AS aluno_ativos
             FROM emprestimos e
@@ -937,7 +939,7 @@ def dashboard(user: dict = Depends(auth.require_admin)):
         total = conn.execute("SELECT COUNT(*) FROM livros").fetchone()[0]
 
         recentes = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra
               ORDER BY e.data_solicitacao DESC, e.id DESC LIMIT 6"""
         ).fetchall()
@@ -949,7 +951,7 @@ def dashboard(user: dict = Depends(auth.require_admin)):
         ).fetchall()
 
         atrasados_lista = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra
               WHERE e.status = 'ativo' AND e.data_prevista < ?
               ORDER BY e.data_prevista LIMIT 10""",
@@ -957,14 +959,14 @@ def dashboard(user: dict = Depends(auth.require_admin)):
         ).fetchall()
 
         solicitacoes = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra
               WHERE e.status = 'solicitado'
               ORDER BY e.data_solicitacao ASC, e.id ASC LIMIT 20"""
         ).fetchall()
 
         prontos_lista = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra
               WHERE e.status = 'pronto'
               ORDER BY e.data_preparado ASC, e.id ASC LIMIT 20"""
@@ -1073,11 +1075,11 @@ def _aluno_por_ra(conn, ra: str):
     """
     chave = sed_client.chave_aluno(ra)
     row = conn.execute(
-        "SELECT ra, nome, turma FROM alunos WHERE ra IN (?, ?)", (chave, ra)
+        "SELECT ra, nome, turma, tipo FROM alunos WHERE ra IN (?, ?)", (chave, ra)
     ).fetchone()
     if row:
         return row
-    for r in conn.execute("SELECT ra, nome, turma FROM alunos"):
+    for r in conn.execute("SELECT ra, nome, turma, tipo FROM alunos"):
         if sed_client.chave_aluno(r["ra"]) == chave:
             return r
     return None
@@ -1096,7 +1098,7 @@ def consultar_aluno(ra: str, user: dict = Depends(auth.require_admin)):
         cfg = db.get_config(conn)
         db.expirar_solicitacoes(conn, cfg["prazo_preparacao_dias"])
         historico = conn.execute(
-            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma
+            """SELECT e.*, l.titulo, l.autor, l.cor, l.capa_url, a.nome AS aluno_nome, a.turma AS aluno_turma, a.tipo AS aluno_tipo
               FROM emprestimos e JOIN livros l ON l.id = e.livro_id JOIN alunos a ON a.ra = e.aluno_ra
               WHERE e.aluno_ra = ? ORDER BY e.data_solicitacao DESC, e.id DESC""",
             (ra,),
@@ -1108,7 +1110,8 @@ def consultar_aluno(ra: str, user: dict = Depends(auth.require_admin)):
     finally:
         conn.close()
     return {
-        "ra": aluno["ra"], "nome": aluno["nome"], "turma": aluno["turma"], "is_admin": is_admin,
+        "ra": aluno["ra"], "nome": aluno["nome"], "turma": aluno["turma"],
+        "tipo": aluno["tipo"] or "aluno", "is_admin": is_admin,
         "ativos": ativos, "pendentes": pendentes, "atrasos": atrasos,
         "historico": [_emprestimo_dict(r) for r in historico],
     }

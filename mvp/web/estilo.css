@@ -977,12 +977,15 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .serie-tag.serie-2{color:#2d3ce8;background:rgba(45,60,232,.11)}
 .serie-tag.serie-3{color:#6d7f10;background:rgba(214,238,88,.42)}
 .serie-tag.serie-9{color:#7c3aed;background:rgba(124,58,237,.13)}
-.serie-tag:not(.serie-1):not(.serie-2):not(.serie-3):not(.serie-9){color:var(--ink-soft);background:rgba(0,0,0,.05)}
+/* professor: etiqueta "Prof." (não tem série) — verde-água, distinto das séries */
+.serie-tag.serie-prof{color:#0f6b61;background:rgba(15,118,110,.13)}
+.serie-tag:not(.serie-1):not(.serie-2):not(.serie-3):not(.serie-9):not(.serie-prof){color:var(--ink-soft);background:rgba(0,0,0,.05)}
 :root[data-theme="dark"] .serie-tag.serie-1{color:#ff9d8c;background:rgba(255,130,105,.16)}
 :root[data-theme="dark"] .serie-tag.serie-2{color:#a9b4ff;background:rgba(120,140,255,.16)}
 :root[data-theme="dark"] .serie-tag.serie-3{color:var(--acid);background:rgba(201,237,88,.14)}
 :root[data-theme="dark"] .serie-tag.serie-9{color:#c8a7ff;background:rgba(160,110,255,.18)}
-:root[data-theme="dark"] .serie-tag:not(.serie-1):not(.serie-2):not(.serie-3):not(.serie-9){color:var(--ink-soft);background:rgba(255,255,255,.07)}
+:root[data-theme="dark"] .serie-tag.serie-prof{color:#7fe3d6;background:rgba(90,220,200,.16)}
+:root[data-theme="dark"] .serie-tag:not(.serie-1):not(.serie-2):not(.serie-3):not(.serie-9):not(.serie-prof){color:var(--ink-soft);background:rgba(255,255,255,.07)}
 .list-item .info .a .serie-tag{margin-right:6px}
 
 /* ===== scrollbars no estilo da página ===== */

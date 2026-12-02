@@ -162,6 +162,16 @@ const App = (() => {
     const numero = curta.replace(/\D/g, "");
     return `<span class="serie-tag serie-${numero} ${extra}" title="${esc(turma)}">${esc(curta)}</span>`;
   }
+  // Etiqueta da pessoa na lista: aluno mostra a série (3B, 1C…), professor mostra "Prof."
+  // (professor não tem turma — o que o identifica é o RG, e o papel está em alunos.tipo).
+  function pessoaBadge(turma, tipo, extra = "") {
+    if (tipo === "professor") return `<span class="serie-tag serie-prof ${extra}" title="Professor">Prof.</span>`;
+    return serieBadge(turma, extra);
+  }
+  // "rg112233445sp" -> "112233445" (o RG como a pessoa conhece, sem prefixo/sufixo da SED)
+  function rgCurto(ra) {
+    return String(ra || "").replace(/^rg/i, "").replace(/sp$/i, "");
+  }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
@@ -176,15 +186,16 @@ const App = (() => {
     const sub = document.getElementById("headerSub");
     const ribbon = document.getElementById("ribbonTop");
     if (u) {
-      const papel = u.is_admin ? "Bibliotecário" : "Leitor";
+      const professor = u.tipo === "professor";
+      const papel = u.is_admin ? "Bibliotecário" : (professor ? "Professor" : "Leitor");
       sub.textContent = u.is_admin ? "Administração · 2026" : "Área do leitor · 2026";
       ribbon.textContent = u.is_admin
         ? "Área administrativa · Acesso restrito a bibliotecários"
         : "Secretaria de Educação · Acervo aberto · Devolução em até 14 dias";
       right.innerHTML = `
         <div class="header-user">
-          <span class="pill">RA <b>${esc(u.ra)}</b> · ${papel}</span>
-          ${u.turma ? serieBadge(u.turma, "serie-tag-lg") : ""}
+          <span class="pill">${professor ? "RG" : "RA"} <b>${esc(professor ? rgCurto(u.ra) : u.ra)}</b> · ${papel}</span>
+          ${professor ? pessoaBadge("", "professor", "serie-tag-lg") : (u.turma ? serieBadge(u.turma, "serie-tag-lg") : "")}
           ${u.is_admin ? `<span class="pill solic" id="pillSolic" hidden title="Ver solicitações" style="cursor:pointer"></span>` : ""}
           <a class="app-link" href="/download/jacoteca.apk" download title="Baixar o aplicativo Android (APK)">Baixar app</a>
           <button class="sair" id="btnSair">Sair</button>
@@ -336,24 +347,24 @@ const App = (() => {
         <section class="login-showcase" aria-label="Acesse o acervo da escola">
           <p class="showcase-kicker"><span aria-hidden="true"></span> Leitura em movimento</p>
           <h2>Entre no acervo.<br><span>Encontre sua próxima leitura.</span></h2>
-          <p class="showcase-copy">Use seu RA para consultar, solicitar e acompanhar livros da biblioteca.</p>
+          <p class="showcase-copy">Use seu RA (aluno) ou RG (professor) para consultar, solicitar e acompanhar livros da biblioteca.</p>
         </section>
         <div class="login-card-scene">
           <div class="login-card">
-            <div class="login-card-top"><span>Acesso do aluno</span><span class="login-accent" aria-hidden="true"></span></div>
+            <div class="login-card-top"><span id="loginCardTop">Acesso do aluno</span><span class="login-accent" aria-hidden="true"></span></div>
             <div class="login-tabs" role="tablist" aria-label="Forma de acesso">
-              <button type="button" class="login-tab is-on" id="tabSenha" role="tab" aria-selected="true" aria-controls="paneSenha">RA e senha</button>
+              <button type="button" class="login-tab is-on" id="tabSenha" role="tab" aria-selected="true" aria-controls="paneSenha">RA ou RG</button>
               <button type="button" class="login-tab" id="tabQr" role="tab" aria-selected="false" aria-controls="paneQr">Acessar por QR</button>
             </div>
             <div id="paneSenha" role="tabpanel" aria-labelledby="tabSenha">
             <h2>Entrar</h2>
-            <p class="intro">Entre com seu RA e senha da Secretaria Digital. Alunos e funcionários não precisam de cadastro.</p>
+            <p class="intro" id="loginIntro">Entre com seu RA e a senha da Secretaria Digital. Alunos e funcionários não precisam de cadastro.</p>
             <div class="error-box" id="loginErr"><span id="loginErrMsg"></span><button type="button" class="x" id="loginErrX">✕</button></div>
             <form id="loginForm">
               <div class="field">
-                <label for="loginRa">RA do aluno</label>
+                <label for="loginRa" id="loginRaLabel">RA do aluno</label>
                 <input id="loginRa" name="ra" type="text" placeholder="Ex.: 123456789" autocomplete="username" maxlength="20">
-                <div class="hint">O sufixo “sp” é adicionado automaticamente.</div>
+                <div class="hint" id="loginRaHint">Professor: digite rg antes do número do RG (ex.: rg123456789). O “sp” entra sozinho.</div>
               </div>
               <div class="field">
                 <label for="loginSenha">Senha</label>
@@ -383,7 +394,7 @@ const App = (() => {
                 <span class="sedsig">Jacoteca</span>
               </div>
             </div>
-            <p class="login-privacy">Seus dados na biblioteca: RA, nome e turma —
+            <p class="login-privacy">Seus dados na biblioteca: RA/RG, nome, turma e vínculo (aluno ou professor) —
               <a href="/privacidade" data-recarga>privacidade e termos (LGPD)</a>.</p>
           </div>
           <a class="login-app" href="/download/jacoteca.apk" download title="Baixar o aplicativo Android (arquivo .apk)">
@@ -600,6 +611,38 @@ const App = (() => {
     });
     atualizarBotao();
 
+    // ---- RA (aluno) x RG (professor) no MESMO campo ----
+    // A SED identifica o servidor pelo usuário `rg<RG>sp` (RG 12.345.678-9 → rg123456789sp);
+    // o aluno é só o RA. Quem começa a digitar "rg" é professor e a tela muda junto: rótulo,
+    // exemplo, dica e o título do cartão. Quem digita só números continua no modo aluno — o
+    // servidor também tenta o formato de RG nesse caso (sed_client._candidatos).
+    const campoIdent = $("#loginRa");
+    const rotuloIdent = $("#loginRaLabel");
+    const dicaIdent = $("#loginRaHint");
+    const topoCartao = $("#loginCardTop");
+    const introLogin = $("#loginIntro");
+    let modoProfessor = false;
+    function ajustarModoLogin() {
+      const limpo = String(campoIdent.value || "").replace(/[\s.\-/\\]/g, "").toLowerCase();
+      const professor = limpo.startsWith("rg");
+      if (professor === modoProfessor) return; // só troca o texto quando o modo muda
+      modoProfessor = professor;
+      if (rotuloIdent) rotuloIdent.textContent = professor ? "RG do professor" : "RA do aluno";
+      if (campoIdent) campoIdent.placeholder = professor ? "Ex.: rg123456789" : "Ex.: 123456789";
+      if (dicaIdent) {
+        dicaIdent.textContent = professor
+          ? "RG com dígito, com ou sem pontos (rg12.345.678-9). O “sp” entra sozinho."
+          : "Professor: digite rg antes do número do RG (ex.: rg123456789). O “sp” entra sozinho.";
+      }
+      if (topoCartao) topoCartao.textContent = professor ? "Acesso do professor" : "Acesso do aluno";
+      if (introLogin) {
+        introLogin.textContent = professor
+          ? "Entre com seu RG e a senha da Secretaria Digital. Professor e funcionário não precisam de cadastro."
+          : "Entre com seu RA e a senha da Secretaria Digital. Alunos e funcionários não precisam de cadastro.";
+      }
+    }
+    if (campoIdent) campoIdent.addEventListener("input", ajustarModoLogin);
+
     $(".theme-toggle", document)?.addEventListener("click", () => {
       // o widget do Turnstile não troca de tema sozinho: recria no tema atual
       if (!captchaAtivo || captchaFalhou || !window.turnstile || turnstileWidget === null) return;
@@ -620,7 +663,7 @@ const App = (() => {
       const ra = $("#loginRa").value.trim();
       const senha = $("#loginSenha").value;
       box.classList.remove("show");
-      if (!ra || !senha) { showErr("Preencha o RA e a senha para continuar."); return; }
+      if (!ra || !senha) { showErr("Preencha o RA (ou RG) e a senha para continuar."); return; }
       if (captchaAtivo) {
         if (captchaFalhou) { showErr("A verificação anti-robô não carregou. Recarregue a página e tente de novo."); return; }
         if (!turnstileToken) { showErr("Aguarde a verificação anti-robô terminar."); sincronizarBotao(); return; }
@@ -1076,7 +1119,7 @@ const App = (() => {
           <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
           <div class="info">
             <div class="t">${esc(x.titulo)}</div>
-            <div class="a">${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</div>
+            <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
             <div class="d">${acoes.desc}</div>
           </div>
           ${badge(x.status)}
@@ -1131,7 +1174,7 @@ const App = (() => {
               <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
               <div class="info">
                 <div class="t">${esc(x.titulo)}</div>
-                <div class="a">${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</div>
+                <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
                 <div class="d"><b>${x.dias_atraso} dia(s)</b> de atraso</div>
               </div>
               ${badge("atrasado")}
@@ -1153,7 +1196,7 @@ const App = (() => {
             <thead><tr><th>Aluno</th><th>Livro</th><th>Pedido</th><th>Saída</th><th>Prevista</th><th>Status</th></tr></thead>
             <tbody>
               ${d.recentes.map(x => `
-                <tr><td>${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
+                <tr><td>${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
                 <td>${fmtData(x.data_solicitacao)}</td><td>${fmtData(x.data_emprestimo)}</td><td>${fmtData(x.data_prevista)}</td><td>${badge(x.status)}</td></tr>`).join("")}
             </tbody>
           </table>
@@ -1795,7 +1838,7 @@ const App = (() => {
           <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
           <div class="info">
             <div class="t">${esc(x.titulo)}</div>
-            <div class="a">${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</div>
+            <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
             <div class="d">${acoes.desc}</div>
           </div>
           ${badge(x.status)}
@@ -1828,7 +1871,7 @@ const App = (() => {
       })).join("") : `<div class="empty" style="padding:16px">Nenhum livro pronto aguardando retirada.</div>`;
 
       $("#ativosTbody" ).innerHTML = ativos.length ? ativos.map(x => `
-        <tr><td>${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
+        <tr><td>${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
         <td title="livros que este aluno tem em casa">${x.aluno_ativos ?? "?"}<span class="hint">/${limite}</span>${x.renovacoes ? ` <span class="hint">ren. ${x.renovacoes}</span>` : ""}</td>
         <td>${fmtData(x.data_emprestimo)}</td><td>${fmtData(x.data_prevista)}</td>
         <td>${badge(x.status)}${x.feedback ? ` <span title="${esc(x.feedback)}" style="cursor:help">💬</span>` : ""}</td>
@@ -1837,7 +1880,7 @@ const App = (() => {
           <button class="btn sm primary" data-dev="${x.id}">Devolver</button></td></tr>`).join("")
         : `<tr><td colspan="7" class="empty">Nenhum empréstimo ativo.</td></tr>`;
       $("#histTbody" ).innerHTML = hist.length ? hist.map(x => `
-        <tr><td>${serieBadge(x.aluno_turma)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
+        <tr><td>${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
         <td>${fmtData(x.data_emprestimo)}</td><td>${fmtData(x.data_devolucao)}</td><td>${badge(x.status)}</td></tr>`).join("")
         : `<tr><td colspan="5" class="empty">Nenhuma devolução ainda.</td></tr>`;
 
@@ -1927,7 +1970,7 @@ const App = (() => {
       <div class="card">
         <h3>Consultar aluno</h3>
         <div class="form-row">
-          <div class="field"><label for="aRa">RA</label><input id="aRa" placeholder="123456789" maxlength="20"></div>
+          <div class="field"><label for="aRa">RA ou RG</label><input id="aRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
           <button class="btn" id="aLocalizar">Localizar</button>
         </div>
         <div class="hint" style="margin-top:8px">O sufixo “sp” é adicionado automaticamente.</div>
@@ -1935,9 +1978,9 @@ const App = (() => {
       </div>
       <div class="card">
         <h3>Admins</h3>
-        <p class="hint" style="margin-bottom:16px">Quem tem RA nesta lista entra direto na área administrativa.</p>
+        <p class="hint" style="margin-bottom:16px">Quem está nesta lista entra direto na área administrativa.</p>
         <div class="form-row">
-          <div class="field"><label for="admRa">RA do novo admin</label><input id="admRa" placeholder="123456789" maxlength="20"></div>
+          <div class="field"><label for="admRa">RA (aluno) ou RG (professor) do novo admin</label><input id="admRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
           <button class="btn primary" id="admAdd">Adicionar admin</button>
         </div>
         <div class="table-wrap"><table class="table">
@@ -1975,8 +2018,8 @@ const App = (() => {
           <div style="margin-top:22px;border:1px solid var(--rule);padding:20px 24px">
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
               <div>
-                <div style="font-family:var(--serif);font-style:italic;font-size:19px">${serieBadge(a.turma, "serie-tag-lg")} ${esc(a.nome)}</div>
-                <div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px">RA <b>${esc(a.ra)}</b> · ${esc(a.turma || "—")}</div>
+                <div style="font-family:var(--serif);font-style:italic;font-size:19px">${pessoaBadge(a.turma, a.tipo, "serie-tag-lg")} ${esc(a.nome)}</div>
+                <div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px">${a.tipo === "professor" ? "RG" : "RA"} <b>${esc(a.tipo === "professor" ? rgCurto(a.ra) : a.ra)}</b> · ${esc(a.turma || (a.tipo === "professor" ? "Professor" : "—"))}</div>
               </div>
               <div style="text-align:right;font-size:12.5px;line-height:1.8">
                 Empréstimos ativos: <b>${a.ativos}</b> · Atrasos: <b>${a.atrasos}</b>

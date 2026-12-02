@@ -1118,3 +1118,33 @@ Queixa: no app, a barra de status do Android ficava azul mesmo com o site no tem
 Verificação: local e público → `meta theme-color` alterna `#2d3ce8` ⇄ `#151a29`; APK público 302 →
 `jacoteca-1.2.0.apk` com `application/vnd.android.package-archive` e sha256 `2f528e23c3c7…` igual ao local;
 suíte **108/0**.
+
+## 34. Professores entram com RG (02/12/2026)
+
+Pedido do Okai: "permite a entrada de professores também — na SED a entrada deles é via RG; muda
+automaticamente na UI quando detectar RA e RG".
+
+**Como a SED identifica cada um** (Portal de Atendimento, artigo SED-01439): aluno → `"<RA>sp"`;
+servidor/professor → `"rg<RG>sp"` (RG 12.345.678-9 → `rg123456789sp`). Medido em 02/12/2026 contra o
+`LoginCompletoToken` com credencial falsa: `rg123456789sp`, `RG123456789SP`, `rg12.345.678-9sp` e
+`rg123456789` devolvem **401 de credencial** ("Usuário ou senha incorretos"), não recusa de formato —
+ou seja, a MESMA rota valida aluno e professor, e é o prefixo `rg` que muda o usuário enviado.
+
+- `sed_client`: `chave_aluno()` preserva o prefixo (`rg112233445sp` é chave distinta de `112233445sp`);
+  `_candidatos()` devolve `[<RA>sp, rg<RG>sp]` quando a pessoa digita só números (aluno ou professor sem
+  prefixo) e tenta o segundo **apenas em 401** — 403 (conta recusada pela SED) e 429/erro não repetem.
+- Professor não tem matrícula: `_validar_sed()` não chama a declaração de matrícula e grava `turma = ""`.
+- `alunos.tipo` (`'aluno'` padrão / `'professor'`) nasce na migração; vai para a sessão (`/api/auth/me`),
+  para o login e para `aluno_tipo` em todo empréstimo (as 7 consultas que já traziam `aluno_turma`).
+- UI: **um campo só**. Ao digitar `rg…` a tela troca sozinha — rótulo "RG do professor", título do cartão
+  "Acesso do professor", exemplo e dica mudam; ao apagar, volta para "RA do aluno". Cabeçalho mostra
+  `RG 112233445 · Professor` com etiqueta **Prof.** (verde-água, distinta das séries); listas do
+  bibliotecário usam a mesma etiqueta; "Consultar aluno" e "Adicionar admin" aceitam RA ou RG.
+- Modo mock ganhou um professor de teste: **`rg112233445` / `prof123`** (Helena Prado, `tipo='professor'`).
+- LGPD: a página de privacidade diz que o RG entra no lugar do RA e que o vínculo (aluno/professor) é
+  guardado — é o único campo novo no banco. Continua sem CPF, e-mail, nascimento e sem senha.
+- Prova: suíte **113/0** (5 asserções novas de professor) em banco descartável e, no mock, login com
+  `rg112233445`, `RG 112.233.445` e `112233445` caindo todos em `rg112233445sp`; Playwright 1440 e 390 px,
+  claro/escuro, sem estouro (`scrollWidth == 390`).
+- **Pendência**: falta um login real de professor — nenhuma credencial de servidor foi testada contra a
+  SED (só o formato). Se a SED devolver 403 para servidor, a mensagem já mostra o motivo real.

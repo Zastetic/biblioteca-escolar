@@ -63,7 +63,7 @@ def mensagem_de_recusa(status_code: int, motivo: str) -> str:
       aluno (e o dono) caçar erro na senha por horas.
     """
     if status_code == 401:
-        return "RA ou senha incorretos. Confira os dados e tente novamente."
+        return "RA/RG ou senha incorretos. Confira os dados e tente novamente."
     if status_code == 403:
         return (f"A Secretaria Digital recusou esta conta ({motivo or 'acesso negado'}). "
                 "A senha foi aceita — o bloqueio vem da SED. Tente de novo em alguns minutos; "
@@ -75,29 +75,86 @@ def mensagem_de_recusa(status_code: int, motivo: str) -> str:
 
 
 
+# ---------------------------------------------------------------------------
+# Quem entra: aluno com RA, professor/servidor com RG
+# ---------------------------------------------------------------------------
+# A SED usa dois usuários no MESMO login (Portal de Atendimento, artigo SED-01439):
+#   aluno     → "<RA>sp"            (ex.: 123456789sp)
+#   servidor  → "rg<RG>sp"          (ex.: RG 12.345.678-9 → rg123456789sp)
+# Medido em 02/12/2026: o LoginCompletoToken aceita os dois formatos — o `rg...sp` volta
+# 401 de credencial ("Usuário ou senha incorretos"), não recusa de formato. Então a mesma
+# rota valida aluno e professor; o que muda é o usuário enviado e o que se faz com a
+# resposta (professor não tem matrícula → não busca turma).
+PREFIXO_RG = "rg"
+
+
+def _limpo(ident: str) -> str:
+    """Identidade sem pontos, traços, barras e espaços, em minúscula."""
+    return re.sub(r"[\s.\-/\\]", "", str(ident or "")).lower()
+
+
+def _digitos(ident: str) -> str:
+    """Só os dígitos do RA/RG, sem prefixo `rg`, sem sufixo `sp` e sem zeros à esquerda."""
+    limpo = _limpo(ident)
+    if limpo.endswith("sp"):
+        limpo = limpo[:-2]
+    if limpo.startswith(PREFIXO_RG):
+        limpo = limpo[len(PREFIXO_RG):]
+    return limpo.lstrip("0")
+
+
+def eh_professor(ident: str) -> bool:
+    """O professor digita o usuário da SED com o prefixo `rg` — é isso que o distingue."""
+    return _limpo(ident).startswith(PREFIXO_RG)
+
+
+def so_digitos(ident: str) -> bool:
+    """Identidade numérica pura (RA ou RG digitado sem o prefixo `rg`)."""
+    return bool(_digitos(ident)) and _digitos(ident).isdigit()
+
+
 def normalize_ra(ra: str) -> str:
     """RA como a SED espera no `user` do login (sufixo 'sp' garantido, resto como digitado)."""
     ra = ra.strip()
     return ra if ra.lower().endswith("sp") else f"{ra}sp"
 
 
-def chave_aluno(ra: str) -> str:
-    """Chave canônica do aluno no banco — UM RA por pessoa, não uma por jeito de digitar.
+def chave_aluno(ident: str) -> str:
+    """Chave canônica da pessoa no banco — UMA por pessoa, não uma por jeito de digitar.
 
-    Sem pontos/traços/espaços, minúscula, sem zeros à esquerda, com o sufixo 'sp':
-    '555666777', '555666777sp', '555666777SP' e '000555666777sp' caem todos em '555666777sp'.
+    Aluno: '555666777', '555666777sp' e '000555666777sp' → '555666777sp'.
+    Professor: 'rg112233445', 'RG 112.233.445', 'rg112233445sp' → 'rg112233445sp'.
+    O prefixo `rg` é o que separa professor de aluno e é preservado na chave.
     É essa chave que vai para `alunos.ra`, `sessoes.ra` e `admins.ra` (as três têm FK/cascade).
     """
-    limpo = re.sub(r"[\s.\-/\\]", "", str(ra or "")).lower()
-    if limpo.endswith("sp"):
-        limpo = limpo[:-2]
-    limpo = limpo.lstrip("0")
-    return f"{limpo}sp" if limpo else ""
+    digitos = _digitos(ident)
+    if not digitos:
+        return ""
+    return f"{PREFIXO_RG}{digitos}sp" if eh_professor(ident) else f"{digitos}sp"
+
+
+def normalize_usuario(ident: str) -> str:
+    """`user` enviado à SED. Hoje é a mesma string da chave canônica (aluno <RA>sp / rg<RG>sp)."""
+    return chave_aluno(ident)
+
+
+def _candidatos(ident: str) -> list[str]:
+    """Usuários a tentar, na ordem.
+
+    Quem digita só números pode ser aluno (RA) ou professor (RG sem o prefixo `rg`); o
+    primeiro palpite é o RA e o segundo é o RG. Quem digita `rg...` já está identificado.
+    """
+    chave = chave_aluno(ident)
+    if not chave:
+        return []
+    if not eh_professor(ident) and so_digitos(ident):
+        return [chave, f"{PREFIXO_RG}{_digitos(ident)}sp"]
+    return [chave]
 
 
 def validar_credenciais(ra: str, senha: str) -> dict:
     """
-    Retorna {"ra", "nome", "turma"} se válido (ra = chave canônica). Lança ValueError.
+    Retorna {"ra", "nome", "turma", "tipo"} se válido (ra = chave canônica). Lança ValueError.
     """
     ra = ra.strip()
     if SED_ENABLED:
@@ -117,32 +174,32 @@ def _validar_mock(ra: str, senha: str) -> dict:
     (os alunos seed do banco estão gravados sem o sufixo 'sp').
 
     A senha NÃO vem do banco: é conferida contra as credenciais fictícias de `db.SENHAS_MOCK`
-    (ver decisão de LGPD em db.py). O banco só empresta nome e turma.
+    (ver decisão de LGPD em db.py). O banco só empresta nome, turma e o tipo (aluno/professor).
     """
     conn = db.conectar()
     try:
-        row = conn.execute(
-            "SELECT ra, nome, turma FROM alunos WHERE ra IN (?, ?)",
-            (chave_aluno(ra), ra),
-        ).fetchone()
+        for chave in _candidatos(ra):
+            row = conn.execute(
+                "SELECT ra, nome, turma, tipo FROM alunos WHERE ra IN (?, ?)",
+                (chave, ra),
+            ).fetchone()
+            if row and db.senha_mock_confere(row["ra"], senha):
+                return {"ra": row["ra"], "nome": row["nome"], "turma": row["turma"],
+                        "tipo": row["tipo"] or "aluno"}
     finally:
         conn.close()
-    if not row:
-        raise ValueError("RA ou senha incorretos. Confira os dados e tente novamente.")
-    if not db.senha_mock_confere(row["ra"], senha):
-        raise ValueError("RA ou senha incorretos. Confira os dados e tente novamente.")
-    return {"ra": row["ra"], "nome": row["nome"], "turma": row["turma"]}
+    raise ValueError("RA/RG ou senha incorretos. Confira os dados e tente novamente.")
 
 
 def _validar_sed(ra: str, senha: str) -> dict:
     """
     Valida na SED real via LoginCompletoToken (sedintegracoes).
     Sucesso (200) -> token JWT (24h) + DadosUsuario (nome, CPF, email, nascimento).
-    Credencial inválida -> HTTP 401. Em sucesso, cria/atualiza o espelho do aluno.
+    Credencial inválida -> HTTP 401. Em sucesso, cria/atualiza o espelho da pessoa.
     """
-    chave = chave_aluno(ra)
-    if not chave:
-        raise ValueError("Informe o RA do aluno.")
+    candidatos = _candidatos(ra)
+    if not candidatos:
+        raise ValueError("Informe o RA (aluno) ou o RG (professor).")
 
     if not SED_SUBSCRIPTION_KEY:
         raise ValueError("SED_SUBSCRIPTION_KEY não configurada (defina em mvp/.env).")
@@ -151,54 +208,71 @@ def _validar_sed(ra: str, senha: str) -> dict:
 
     sessao = requests.Session()
     sessao.headers.update({"User-Agent": UA_SED})
-    try:
-        resp = sessao.post(
-            SED_URL,
-            json={"user": normalize_ra(ra), "senha": senha},
-            headers={
-                "Accept": "application/json, text/plain, */*",
-                "Content-Type": "application/json",
-                "Ocp-Apim-Subscription-Key": SED_SUBSCRIPTION_KEY,
-                "User-Agent": UA_SED,
-            },
-            timeout=SED_TIMEOUT,
-        )
-    except requests.RequestException:
-        raise ValueError("Serviço da Secretaria Digital indisponível. Tente novamente em instantes.")
-
-    if resp.status_code != 200:
-        corpo = corpo_json(resp)
-        motivo = str(corpo.get("statusRetorno") or "").strip()
-        # Nunca loga a senha; o RA + status já bastam para correlacionar com o relato do aluno.
-        log.warning("SED recusou o login: HTTP %s statusRetorno=%r ra=%s", resp.status_code, motivo, chave)
-        raise ValueError(mensagem_de_recusa(resp.status_code, motivo))
+    resp = None
+    usuario = candidatos[0]
+    for indice, usuario in enumerate(candidatos):
+        try:
+            resp = sessao.post(
+                SED_URL,
+                json={"user": usuario, "senha": senha},
+                headers={
+                    "Accept": "application/json, text/plain, */*",
+                    "Content-Type": "application/json",
+                    "Ocp-Apim-Subscription-Key": SED_SUBSCRIPTION_KEY,
+                    "User-Agent": UA_SED,
+                },
+                timeout=SED_TIMEOUT,
+            )
+        except requests.RequestException:
+            raise ValueError("Serviço da Secretaria Digital indisponível. Tente novamente em instantes.")
+        if resp.status_code == 200:
+            break
+        # Só 401 (credencial) justifica tentar o outro formato: 403 é a conta recusada
+        # pela SED e 429/5xx são indisponibilidade — insistir não muda nada.
+        if resp.status_code != 401 or indice == len(candidatos) - 1:
+            corpo = corpo_json(resp)
+            motivo = str(corpo.get("statusRetorno") or "").strip()
+            # Nunca loga a senha; o usuário + status já bastam para correlacionar com o relato.
+            log.warning("SED recusou o login: HTTP %s statusRetorno=%r user=%s",
+                        resp.status_code, motivo, usuario)
+            raise ValueError(mensagem_de_recusa(resp.status_code, motivo))
 
     dados = corpo_json(resp)
     if not dados.get("token"):
         raise ValueError("Resposta inesperada da Secretaria Digital. Tente novamente.")
 
+    professor = usuario.startswith(PREFIXO_RG)
+    tipo = "professor" if professor else "aluno"
+    if professor and usuario != candidatos[0]:
+        log.info("login de professor pelo RG (o usuário digitou só os números)")
+
     du = dados.get("DadosUsuario") or {}
-    turma = _turma_da_matricula(sessao, str(du.get("CD_USUARIO") or ""))
-    nome = normalizar_nome(du.get("NAME") or f"Aluno {ra}")
+    # Professor não tem matrícula: a declaração de matrícula devolveria lista vazia e a
+    # turma não faz sentido para ele. Só o aluno busca a série.
+    turma = "" if professor else _turma_da_matricula(sessao, str(du.get("CD_USUARIO") or ""))
+    nome = normalizar_nome(du.get("NAME") or (f"Professor {_digitos(usuario)}" if professor
+                                             else f"Aluno {ra}"))
 
     # LGPD (art. 6, III — minimização): a SED devolve CPF, e-mail e data de nascimento, mas
     # o site NÃO usa nenhum dos três em nenhuma tela ou regra. Campo sem finalidade não é
-    # gravado. Só ficam RA, nome e turma — o necessário para o empréstimo funcionar.
+    # gravado. Só ficam RA/RG, nome, tipo e turma — o necessário para o empréstimo funcionar.
     conn = db.conectar()
     try:
         conn.execute(
-            """INSERT INTO alunos (ra, nome, turma)
-               VALUES (?, ?, ?)
+            """INSERT INTO alunos (ra, nome, turma, tipo)
+               VALUES (?, ?, ?, ?)
                ON CONFLICT(ra) DO UPDATE SET
                  nome = excluded.nome,
                  turma = CASE WHEN excluded.turma <> '' THEN excluded.turma ELSE alunos.turma END,
+                 tipo = excluded.tipo,
                  senha_hash = ''""",
-            (chave, nome, turma),
+            (usuario, nome, turma, tipo),
         )
         conn.commit()
     finally:
         conn.close()
-    return {"ra": chave, "nome": nome, "turma": turma}
+    return {"ra": usuario, "nome": nome, "turma": turma, "tipo": tipo}
+
 
 def _formatar_turma(bruta: str) -> str:
     """'6082 - DESENVOLVIMENTO DE SISTEMAS - 3ª SERIE B MANHA ANUAL' -> '3ª série B · Manhã'."""

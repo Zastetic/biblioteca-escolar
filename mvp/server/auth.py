@@ -99,7 +99,7 @@ def usuario_por_token(conn, token: str):
     row = conn.execute(
         """
         SELECT s.ra, s.expira_em,
-               a.nome, a.turma,
+               a.nome, a.turma, a.tipo,
                (SELECT COUNT(*) FROM admins ad WHERE ad.ra = a.ra) AS is_admin
         FROM sessoes s JOIN alunos a ON a.ra = s.ra
         WHERE s.token_hash = ? AND s.revogada_em IS NULL AND s.expira_em >= datetime('now')
@@ -112,6 +112,7 @@ def usuario_por_token(conn, token: str):
         "ra": row["ra"],
         "nome": row["nome"],
         "turma": row["turma"],
+        "tipo": row["tipo"] or "aluno",
         "is_admin": bool(row["is_admin"]),
     }
 

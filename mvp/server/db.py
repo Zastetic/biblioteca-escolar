@@ -65,6 +65,13 @@ ALUNOS_SEED = [
     ("555666777", "Carla Mendes", "1º ano C · EM", "aluno123"),
 ]
 
+# Professores do modo mock. Na SED o servidor entra com RG, e o usuário é `rg<RG>sp`
+# (ex.: RG 12.345.678-9 → rg123456789sp) — por isso a chave começa com "rg".
+# Turma vazia de propósito: professor não tem série.
+PROFESSORES_SEED = [
+    ("rg112233445sp", "Helena Prado", "", "prof123"),
+]
+
 # Credenciais fictícias do modo mock (SED_ENABLED=false).
 #
 # Decisão de LGPD (01/12/2026): senha de aluno NÃO é mais gravada no banco. Antes o seed
@@ -73,7 +80,7 @@ ALUNOS_SEED = [
 # só para rodar offline; conferir a senha contra esta tabela em memória resolve o mesmo
 # problema sem deixar derivado de senha em disco. Em produção (SED real) nada disso roda:
 # quem valida a senha é a Secretaria Digital e ela nunca chega ao banco.
-SENHAS_MOCK = {ra: senha for ra, _nome, _turma, senha in ALUNOS_SEED}
+SENHAS_MOCK = {ra: senha for ra, _nome, _turma, senha in (*ALUNOS_SEED, *PROFESSORES_SEED)}
 
 # RA que são admin no seed
 ADMINS_SEED = ["123456789"]
@@ -137,6 +144,7 @@ CREATE TABLE IF NOT EXISTS alunos (
     ra      TEXT PRIMARY KEY,
     nome    TEXT NOT NULL,
     turma   TEXT NOT NULL DEFAULT '',
+    tipo    TEXT NOT NULL DEFAULT 'aluno',
     cpf     TEXT DEFAULT '',
     email   TEXT DEFAULT '',
     nascimento TEXT DEFAULT '',
@@ -210,6 +218,12 @@ def agora_iso() -> str:
 
 def migrar(conn: sqlite3.Connection) -> None:
     """Migra bancos antigos: fluxo solicitação→preparo→retirada + capa_url + notas."""
+    # Aluno x professor (professor entra com RG — ver sed_client)
+    cols_al = {r["name"] for r in conn.execute("PRAGMA table_info(alunos)").fetchall()}
+    if "tipo" not in cols_al:
+        conn.execute("ALTER TABLE alunos ADD COLUMN tipo TEXT NOT NULL DEFAULT 'aluno'")
+        conn.commit()
+
     # Notas externas (Open Library / Google Books) guardadas por livro
     cols_liv = {r["name"] for r in conn.execute("PRAGMA table_info(livros)").fetchall()}
     for coluna, ddl in (
@@ -311,8 +325,12 @@ def seed(conn: sqlite3.Connection) -> None:
 
     if conn.execute("SELECT COUNT(*) FROM alunos").fetchone()[0] == 0:
         conn.executemany(
-            "INSERT INTO alunos (ra, nome, turma) VALUES (?, ?, ?)",
+            "INSERT INTO alunos (ra, nome, turma, tipo) VALUES (?, ?, ?, 'aluno')",
             [(ra, nome, turma) for ra, nome, turma, _senha in ALUNOS_SEED],
+        )
+        conn.executemany(
+            "INSERT INTO alunos (ra, nome, turma, tipo) VALUES (?, ?, ?, 'professor')",
+            [(ra, nome, turma) for ra, nome, turma, _senha in PROFESSORES_SEED],
         )
 
     if conn.execute("SELECT COUNT(*) FROM admins").fetchone()[0] == 0:

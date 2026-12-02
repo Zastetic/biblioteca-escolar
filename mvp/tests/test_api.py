@@ -60,6 +60,20 @@ st, j = login("123456789", "admin123")
 check("login admin ok (200, is_admin)", st == 200 and j["usuario"]["is_admin"])
 admin = j["token"]
 
+# Professor: a SED identifica servidor pelo RG (usuário `rg<RG>sp`); o mesmo campo aceita
+# o RG com prefixo, com pontos ou só os números.
+st, j = login("rg112233445", "prof123")
+check("login professor por RG (200, tipo professor)", st == 200 and j["usuario"]["tipo"] == "professor")
+professor = j["token"] if st == 200 else ""
+st, j = login("RG 112.233.445", "prof123")
+check("RG com pontos e prefixo maiúsculo entra", st == 200 and j["usuario"]["ra"] == "rg112233445sp")
+st, j = login("112233445", "prof123")
+check("professor digitando só os números do RG entra", st == 200 and j["usuario"]["tipo"] == "professor")
+check("professor não tem turma", st == 200 and j["usuario"]["turma"] == "")
+if professor:
+    r = requests.get(f"{BASE}/api/admin/dashboard", headers=auth(professor))
+    check("professor não é admin (403)", r.status_code == 403)
+
 st, j = login("987654321", "senha_errada")
 check("login senha errada (401)", st == 401)
 
