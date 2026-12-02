@@ -429,7 +429,14 @@ const App = (() => {
         }
         const sceneRect = scene.getBoundingClientRect();
         const wrapRect = loginWrap.getBoundingClientRect();
-        band.style.left = `${sceneRect.left + sceneRect.width / 2 - wrapRect.left + 15}px`;
+        // Centraliza no cartão (+15), mas NUNCA deixa a faixa sair da janela: em zoom alto ou
+        // navegador estreito o que passava da borda era escondido e sobrava um degrau vazio.
+        const bandaW = band.offsetWidth || 1010;
+        const meia = bandaW / 2;
+        // O CSS centraliza com left:50% + translateX(-50%): o valor aqui é o CENTRO da faixa.
+        let centroPagina = sceneRect.left + sceneRect.width / 2 + 15;
+        centroPagina = Math.max(meia + 6, Math.min(centroPagina, window.innerWidth - meia - 6));
+        band.style.left = `${centroPagina - wrapRect.left}px`;
         const bandRect = band.getBoundingClientRect();
         const columns = Math.max(1, Math.ceil(bandRect.width / 40) + 1);
         const rows = Math.max(1, Math.ceil(bandRect.height / 40) + 1);
@@ -453,14 +460,19 @@ const App = (() => {
         const altura = matrix.clientHeight;
         const cells = Array.from(matrix.children);
         if (!largura || !altura || !cells.length) return;
-        // arestas do paralelogramo: esquerda 0% → 32%, direita 70% → 100% (de cima para baixo)
-        const esquerdaEm = (t) => 0.32 * largura * t;
-        const direitaEm = (t) => (0.70 + 0.30 * t) * largura;
-        // bordas da janela em coordenadas da matriz: a faixa é mais larga que a tela em
-        // monitores pequenos e aí a letra era fatiada pela borda do navegador
-        const mr = matrix.getBoundingClientRect();
-        const janelaEsq = -mr.left;
-        const janelaDir = window.innerWidth - mr.left;
+        // A diagonal é calculada a partir do CARTÃO, não em % da faixa: assim o desenho fica
+        // igual em qualquer largura/zoom (antes a % quebrava quando a faixa era recortada).
+        // topo: da borda da faixa até a borda direita do cartão · base: do cartão +80 até o fim.
+        const mr2 = matrix.getBoundingClientRect();
+        const cardRect = scene.getBoundingClientRect();
+        const cardEsq = cardRect.left - mr2.left;
+        const cardDir = Math.min(largura, cardRect.right - mr2.left);
+        const esquerdaEm = (t) => Math.min(cardEsq + 80, (cardEsq + 80) * t);
+        const direitaEm = (t) => Math.min(largura, cardDir + (largura - cardDir) * t);
+        // bordas da janela em coordenadas da matriz (segurança: a faixa já é presa dentro
+        // da tela acima, mas se a janela mudar no meio do resize nenhuma letra é fatiada)
+        const janelaEsq = -mr2.left;
+        const janelaDir = window.innerWidth - mr2.left;
         const fora = cells.map((cell) => {
           const cx = cell.offsetLeft + cell.offsetWidth / 2;
           const cy = cell.offsetTop + cell.offsetHeight / 2;
