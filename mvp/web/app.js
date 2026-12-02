@@ -4,6 +4,7 @@ const App = (() => {
   let loginMatrixObserver = null;
   let loginMatrixResizeHandler = null;
   let dashObserver = null; // observa as seções do painel do bibliotecário
+  let loginDensHandler = null; // recalcula a densidade do cartão de login no resize
 
   function releaseLoginMatrixObserver() {
     if (loginMatrixObserver) {
@@ -13,6 +14,10 @@ const App = (() => {
     if (loginMatrixResizeHandler) {
       window.removeEventListener("resize", loginMatrixResizeHandler);
       loginMatrixResizeHandler = null;
+    }
+    if (loginDensHandler) {
+      window.removeEventListener("resize", loginDensHandler);
+      loginDensHandler = null;
     }
   }
 
@@ -507,6 +512,7 @@ const App = (() => {
     function showErr(t) {
       msg.textContent = t;
       box.classList.add("show");
+      requestAnimationFrame(() => { const c = $(".login-card"); if (c && c.classList.contains("dens-1")) ajustarDensidade(); });
       const card = $(".login-card");
       if (card) {
         card.classList.remove("shake");
@@ -556,6 +562,7 @@ const App = (() => {
       if (paneQr) paneQr.hidden = !qr;
       if (qr) {
         montarQrLogin();
+        requestAnimationFrame(ajustarDensidade);
       } else {
         const ra = $("#loginRa");
         if (ra) ra.focus();
@@ -687,6 +694,26 @@ const App = (() => {
       if (el) el.addEventListener("input", atualizarBotao);
     });
     atualizarBotao();
+
+    // ---- densidade do cartão ----
+    // Em 100% de zoom NADA é escondido: o cartão só entra em modo enxuto quando o conteúdo
+    // realmente não cabe na altura disponível (zoom alto, janela baixa). Cada nível tira o
+    // que é secundário: 1 = espaçamento, 2 = rodapé do cartão + nota de privacidade,
+    // 3 = introdução, dicas e faixa "acesso do aluno".
+    const cartaoDens = $(".login-card");
+    function ajustarDensidade() {
+      if (!cartaoDens || !cartaoDens.isConnected) return;
+      ["dens-1", "dens-2", "dens-3"].forEach((c) => cartaoDens.classList.remove(c));
+      const estoura = () => cartaoDens.scrollHeight > cartaoDens.clientHeight + 1;
+      for (const nivel of ["dens-1", "dens-2", "dens-3"]) {
+        if (!estoura()) break;
+        cartaoDens.classList.add(nivel);
+      }
+    }
+    loginDensHandler = () => { clearTimeout(ajustarDensidade._t); ajustarDensidade._t = setTimeout(ajustarDensidade, 120); };
+    window.addEventListener("resize", loginDensHandler, { passive: true });
+    ajustarDensidade();
+    setTimeout(ajustarDensidade, 350); // depois das fontes/imagens assentarem
 
     // ---- RA (aluno) x RG (professor) no MESMO campo ----
     // A SED identifica o servidor pelo usuário `rg<RG>sp` (RG 12.345.678-9 → rg123456789sp);
