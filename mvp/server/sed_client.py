@@ -33,6 +33,12 @@ MATRICULA_URL = ("https://sedintegracoes.educacao.sp.gov.br/saladofuturobffapi/n
                  "/api/DeclaracaoMatriculaSF/Matriculas")
 SED_TIMEOUT = float(os.environ.get("SED_TIMEOUT", "8"))
 
+# Escola que este site atende — de propósito no código, não em tabela de configuração.
+# A SED entrega o nome em caixa alta na declaração de matrícula ("JACONIAS LEITE DA SILVA
+# PASTOR"); quem é de outra escola entra pela SED mas NÃO entra aqui. Para atender mais de
+# uma escola, troque por uma lista/variável de ambiente (ESCOLA_DA_BIBLIOTECA).
+ESCOLA_DA_BIBLIOTECA = os.environ.get("ESCOLA_DA_BIBLIOTECA", "JACONIAS LEITE DA SILVA PASTOR")
+
 
 def _json_bom(resp) -> dict:
     """JSON tolerante ao BOM: a resposta da NCAAPI vem com UTF-8 BOM e `resp.json()` estoura."""
@@ -249,7 +255,20 @@ def _validar_sed(ra: str, senha: str) -> dict:
     du = dados.get("DadosUsuario") or {}
     # Professor não tem matrícula: a declaração de matrícula devolveria lista vazia e a
     # turma não faz sentido para ele. Só o aluno busca a série.
-    turma = "" if professor else _turma_da_matricula(sessao, str(du.get("CD_USUARIO") or ""))
+    if professor:
+        turma, escola = "", ""
+    else:
+        info = _matricula(sessao, str(du.get("CD_USUARIO") or ""))
+        turma, escola = info.get("turma", ""), info.get("escola", "")
+        # Escola errada não entra: a Jacoteca é a biblioteca de UMA escola (nome no topo deste
+        # módulo). Se a SED não informou a escola, não há como comparar e o login segue.
+        if not escola_confere(escola):
+            log.warning("login recusado: escola %r fora de %r (user=%s)",
+                        escola, ESCOLA_DA_BIBLIOTECA, usuario)
+            raise ValueError(
+                f"Esta conta é da escola {_escola_bonita(escola) or 'informada pela SED'}. "
+                f"A Jacoteca atende só a {_escola_bonita(ESCOLA_DA_BIBLIOTECA)}."
+            )
     nome = normalizar_nome(du.get("NAME") or (f"Professor {_digitos(usuario)}" if professor
                                              else f"Aluno {ra}"))
 
@@ -299,14 +318,52 @@ def _formatar_turma(bruta: str) -> str:
     return " · ".join(partes) if partes else " ".join(str(bruta or "").split())[:40]
 
 
-def _turma_da_matricula(sessao, cd_usuario: str) -> str:
-    """Busca a turma/série na declaração de matrícula usando a sessão do login.
+def _escola_bonita(nome: str) -> str:
+    """'EE PROFESSOR ANTONIO ALVES' -> 'EE Professor Antonio Alves' (siglas curtas ficam em caixa alta)."""
+    partes = []
+    for pedaco in str(nome or "").split():
+        baixa = pedaco.lower()
+        if baixa in ("da", "de", "do", "das", "dos", "e"):
+            partes.append(baixa)
+        elif len(pedaco) <= 3:
+            partes.append(pedaco.upper())
+        else:
+            partes.append(pedaco.capitalize())
+    return " ".join(partes)
 
-    Falha em silêncio (retorna "") — turma é enfeite, não pode derrubar o login.
+
+def _normalizar_escola(texto: str) -> str:
+    """'E.E. Prof. Jacônias' -> 'EEPROFJACONIAS' (só A-Z e 0-9, sem acento)."""
+    import unicodedata
+
+    sem_acento = unicodedata.normalize("NFD", str(texto or ""))
+    sem_acento = "".join(c for c in sem_acento if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^A-Z0-9]", "", sem_acento.upper())
+
+
+def escola_confere(escola: str) -> bool:
+    """A escola do aluno é a desta biblioteca?
+
+    Comparação por conteúdo nos dois sentidos, sem acento/pontuação/caixa: serve tanto para
+    `ESCOLA_DA_BIBLIOTECA` completo quanto para um pedaço ("JACONIAS"). String vazia = a SED
+    não informou a escola — nesse caso NÃO barra (fail-open): sem o dado não há o que comparar.
+    """
+    atual = _normalizar_escola(escola)
+    if not atual:
+        return True
+    esperada = _normalizar_escola(ESCOLA_DA_BIBLIOTECA)
+    return bool(esperada) and (esperada in atual or atual in esperada)
+
+
+def _matricula(sessao, cd_usuario: str) -> dict:
+    """Turma/série e escola da declaração de matrícula, usando a sessão do login.
+
+    Falha em silêncio (devolve {}) — turma é enfeite e escola não pode derrubar o login por
+    instabilidade da SED; quem decide o que fazer com vazio é `_validar_sed`.
     `codigoAluno` NÃO é o CD_USUARIO: medido em 3 contas, é o CD_USUARIO sem o último dígito.
     """
     if not cd_usuario or not SED_SUBSCRIPTION_KEY:
-        return ""
+        return {}
     codigo = cd_usuario[:-1]
     cabecalhos = {
         "Accept": "application/json, text/plain, */*",
@@ -329,7 +386,15 @@ def _turma_da_matricula(sessao, cd_usuario: str) -> str:
                 continue
             ativa = next((m for m in matriculas if str(m.get("situacaoAluno", "")).lower() == "ativo"),
                          matriculas[0])
-            return _formatar_turma(ativa.get("turma", ""))
+            return {
+                "turma": _formatar_turma(ativa.get("turma", "")),
+                "escola": " ".join(str(ativa.get("escola") or "").split()),
+            }
         except Exception:
             continue
-    return ""
+    return {}
+
+
+def _turma_da_matricula(sessao, cd_usuario: str) -> str:
+    """Só a turma formatada (compatibilidade com quem chama a versão antiga)."""
+    return _matricula(sessao, cd_usuario).get("turma", "")
