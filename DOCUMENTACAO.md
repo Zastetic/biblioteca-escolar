@@ -1148,3 +1148,23 @@ ou seja, a MESMA rota valida aluno e professor, e é o prefixo `rg` que muda o u
   claro/escuro, sem estouro (`scrollWidth == 390`).
 - **Pendência**: falta um login real de professor — nenhuma credencial de servidor foi testada contra a
   SED (só o formato). Se a SED devolver 403 para servidor, a mensagem já mostra o motivo real.
+
+## 35. Revisão de UI e regras de entrada (03/12/2026)
+
+Merge da branch `ajustes-20261202` (copy isolada em `~/jacoteca_ajustes`), convivendo com o
+`app-celular.css/js` do outro agente. Resumo (detalhes em `AJUSTES-20261202.md`):
+
+- **Login sem rolagem no PC** e sem esconder nada em 100% de zoom: limite em `vh` (não em `%`) e
+  densidade decidida por medição no `app.js` (`dens-1/2/3`), não por media query de altura.
+- **Faixa de katakana** com recorte em escadinha por célula (nada de `clip-path` diagonal), presa
+  dentro da janela, hover em cada ideograma (pointer-events só na letra).
+- **Admin entra no catálogo** e ganha o botão "Painel da biblioteca" com contador da fila.
+- **Painel em seções** com atalhos laterais fixos (chips no celular).
+- **Cabeçalho com nome + função**; RA/RG e série no tooltip.
+- **APK só no celular**; conteúdo até 1440 px.
+- **Escola do aluno**: a matrícula passou a ler `escola` e recusa quem não é da Jacônias
+  (`ESCOLA_DA_BIBLIOTECA`, hardcoded; fail-open quando a SED não informa).
+- **Cloudflare**: `security_level` medium → low e `browser_check` off (o WAF de assinatura, o DDoS e
+  o Turnstile continuam); o app ganhou "Tentar de novo" quando o widget não carrega.
+- Verificação: suíte **113/0**, Playwright em 1366×768 / 1280×720 / 1440×900 / 390 px, hashes do que
+  está no ar iguais aos locais (`app.js?v=20261203-app1`).
