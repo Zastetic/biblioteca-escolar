@@ -1268,15 +1268,14 @@ const App = (() => {
       </div>
 
       <div class="dash-shell">
-        <aside class="dash-nav" aria-label="Atalhos deste painel">
-          <p class="dash-nav-title">Neste painel</p>
-          <a href="#sec-visao" class="dash-nav-link is-on" data-alvo="sec-visao">Visão geral</a>
-          <a href="#sec-fila" class="dash-nav-link" data-alvo="sec-fila">Fila de trabalho${fila ? `<b>${fila}</b>` : ""}</a>
-          <a href="#sec-atrasos" class="dash-nav-link" data-alvo="sec-atrasos">Em atraso${d.atrasados.length ? `<b>${d.atrasados.length}</b>` : ""}</a>
-          <a href="#sec-ranking" class="dash-nav-link" data-alvo="sec-ranking">Mais alugados</a>
-          <a href="#sec-recentes" class="dash-nav-link" data-alvo="sec-recentes">Empréstimos recentes</a>
-          <a href="#sec-config" class="dash-nav-link" data-alvo="sec-config">Configurações</a>
-        </aside>
+        ${painelNav([
+          { id: "sec-visao", rotulo: "Visão geral" },
+          { id: "sec-fila", rotulo: "Fila de trabalho", contador: fila },
+          { id: "sec-atrasos", rotulo: "Em atraso", contador: d.atrasados.length },
+          { id: "sec-ranking", rotulo: "Mais alugados" },
+          { id: "sec-recentes", rotulo: "Empréstimos recentes" },
+          { id: "sec-config", rotulo: "Configurações" },
+        ])}
 
         <div class="dash-main">
           <section class="dash-sec" id="sec-visao">
@@ -1410,22 +1409,7 @@ const App = (() => {
         </div>
       </div>`;
 
-    // ---- navegação interna do painel: rola até a seção e marca a que está na tela ----
-    const linksNav = $all(".dash-nav-link");
-    const marcarSecao = (id) => linksNav.forEach((a) => a.classList.toggle("is-on", a.dataset.alvo === id));
-    linksNav.forEach((a) => a.addEventListener("click", (ev) => {
-      const alvo = document.getElementById(a.dataset.alvo);
-      if (!alvo) return;
-      ev.preventDefault();
-      alvo.scrollIntoView({ behavior: "smooth", block: "start" });
-      marcarSecao(a.dataset.alvo);
-    }));
-    if ("IntersectionObserver" in window) {
-      dashObserver = new IntersectionObserver((entradas) => {
-        entradas.forEach((e) => { if (e.isIntersecting) marcarSecao(e.target.id); });
-      }, { rootMargin: "-12% 0px -70% 0px" });
-      $all(".dash-sec").forEach((sec) => dashObserver.observe(sec));
-    }
+    ligarPainelNav(out);
 
     // contadores animados ao entrar no dashboard
     $all(".stat .n").forEach((el) => {
@@ -1503,20 +1487,110 @@ const App = (() => {
       `<a class="${k === atual ? "on" : ""}" href="/admin/${k}">${l}</a>`).join("")}</nav>`;
   }
 
+  // ---------- painel: navegação lateral comum às abas ----------
+  // Mesmo desenho do dashboard em Livros, Empréstimos e Alunos: coluna fixa com atalhos
+  // (chip rolável no celular), uma seção por assunto e marcação da seção visível.
+  function painelNav(itens) {
+    return `<aside class="dash-nav" aria-label="Atalhos desta aba">
+      <p class="dash-nav-title">Nesta aba</p>
+      ${itens.map((it, i) => `<a href="#${it.id}" class="dash-nav-link${i === 0 ? " is-on" : ""}" data-alvo="${it.id}">
+        <span>${it.rotulo}</span>${it.contador !== undefined ? `<b data-contador="${it.id}"${it.contador ? "" : " hidden"}>${it.contador}</b>` : ""}
+      </a>`).join("")}
+    </aside>`;
+  }
+
+  function ligarPainelNav(root) {
+    const links = $all(".dash-nav-link", root);
+    const marcar = (id) => links.forEach((a) => a.classList.toggle("is-on", a.dataset.alvo === id));
+    links.forEach((a) => a.addEventListener("click", (ev) => {
+      const alvo = document.getElementById(a.dataset.alvo);
+      if (!alvo) return;
+      ev.preventDefault();
+      alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+      marcar(a.dataset.alvo);
+    }));
+    if ("IntersectionObserver" in window) {
+      if (dashObserver) dashObserver.disconnect();
+      dashObserver = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => { if (e.isIntersecting) marcar(e.target.id); });
+      }, { rootMargin: "-12% 0px -70% 0px" });
+      $all(".dash-sec", root).forEach((sec) => dashObserver.observe(sec));
+    }
+    return marcar;
+  }
+
+  function contadorNav(id, valor) {
+    const el = document.querySelector(`.dash-nav-link b[data-contador="${id}"]`);
+    if (el) { el.textContent = String(valor); el.hidden = valor === 0; }
+  }
+
   // ---------- view: admin livros ----------
   async function adminLivrosView(out) {
     let livros;
     try { livros = await API.get("/api/livros"); }
     catch (e) { out.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
 
+    const totalExemplares = livros.reduce((n, l) => n + l.total_exemplares, 0);
+    const esgotadas = livros.filter(l => l.disponiveis <= 0).length;
+    const semCapa = livros.filter(l => !l.capa_url).length;
+
     out.innerHTML = `
       ${adminTabs("livros")}
       <div class="page-head">
-        <div><h2>Acervo</h2><div class="sub">${livros.length} obras cadastradas</div></div>
+        <div>
+          <h2>Acervo</h2>
+          <div class="sub">${livros.length} obras · ${totalExemplares} exemplares · ${esgotadas} esgotada(s) · ${semCapa} sem capa</div>
+        </div>
+        <div class="right dash-topo-acoes">
+          <button class="btn sm primary" id="btnNovaObra">Nova obra</button>
+        </div>
       </div>
-      <div class="card">
-        <h3 id="formTitulo">Novo registro</h3>
-        <form id="livroForm">
+
+      <div class="dash-shell">
+        ${painelNav([
+          { id: "sec-acervo", rotulo: "Obras cadastradas", contador: livros.length },
+          { id: "sec-form", rotulo: "Nova obra / editar" },
+        ])}
+        <div class="dash-main">
+          <section class="dash-sec" id="sec-acervo">
+            <div class="dash-sec-head">
+              <h3>Obras cadastradas</h3>
+              <span class="hint" id="acervoResumo"></span>
+            </div>
+            <div class="card">
+              <div class="acervo-barra">
+                <div class="busca-bar">
+                  <label for="livBusca">Buscar</label>
+                  <input id="livBusca" type="text" placeholder="título, autor ou ISBN…">
+                </div>
+                <select id="livGenero" class="select-classico">
+                  <option value="">Todos os gêneros</option>
+                  ${GENEROS.map(g => `<option>${g}</option>`).join("")}
+                </select>
+                <select id="livEstado" class="select-classico">
+                  <option value="todas">Todas as obras</option>
+                  <option value="disponiveis">Com exemplar disponível</option>
+                  <option value="esgotadas">Esgotadas</option>
+                  <option value="sem-capa">Sem capa</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="table" id="tabelaLivros">
+                  <thead><tr><th></th><th>Título</th><th>Autor</th><th>Gênero</th><th>Exemplares</th><th style="text-align:right">Ações</th></tr></thead>
+                  <tbody id="livrosTbody"></tbody>
+                </table>
+              </div>
+              <div class="paginacao" id="pagLivros"></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-form">
+            <div class="dash-sec-head">
+              <h3 id="formTitulo">Novo registro</h3>
+              <span class="hint">Cadastro manual, por foto da capa ou por ISBN</span>
+            </div>
+            <div class="card">
+              <form id="livroForm">
           <div class="form-grid">
             <div class="field full">
               <label>Foto da capa (identificar e buscar nos catálogos)</label>
@@ -1583,19 +1657,35 @@ const App = (() => {
             <button type="button" class="btn" id="btnCancelarEdit" style="display:none">Cancelar edição</button>
           </div>
         </form>
-      </div>
-      <div class="card">
-        <h3>Obras cadastradas</h3>
-        <div class="table-wrap">
-          <table class="table" id="tabelaLivros">
-            <thead><tr><th></th><th>Título</th><th>Autor</th><th>Gênero</th><th>Exemplares</th><th style="text-align:right">Ações</th></tr></thead>
-            <tbody id="livrosTbody"></tbody>
-          </table>
+            </div>
+          </section>
         </div>
       </div>`;
 
     const tbody = $("#livrosTbody");
+    const paginas = $("#pagLivros");
     let editId = null;
+
+    // ---- controle do acervo: busca, gênero, estado e paginação ----
+    // Antes a aba despejava TODAS as obras numa tabela única; com o acervo real isso vira
+    // uma lista impossível de conferir. 20 por página, filtro por estado e busca livre.
+    const POR_PAGINA = 20;
+    const filtroLivros = { q: "", genero: "", estado: "todas" };
+    let paginaLivros = 1;
+
+    function selecionados() {
+      const q = filtroLivros.q.trim().toLowerCase();
+      return livros.filter((l) => {
+        const alvo = `${l.titulo || ""} ${l.autor || ""} ${l.isbn || ""}`.toLowerCase();
+        const casaQ = !q || alvo.includes(q);
+        const casaG = !filtroLivros.genero || l.genero === filtroLivros.genero;
+        const casaE = filtroLivros.estado === "todas"
+          || (filtroLivros.estado === "disponiveis" && l.disponiveis > 0)
+          || (filtroLivros.estado === "esgotadas" && l.disponiveis <= 0)
+          || (filtroLivros.estado === "sem-capa" && !l.capa_url);
+        return casaQ && casaG && casaE;
+      });
+    }
 
     function linha(l) {
       return `<tr>
@@ -1608,7 +1698,36 @@ const App = (() => {
         </div></td></tr>`;
     }
     function renderTabela() {
-      tbody.innerHTML = livros.map(linha).join("");
+      const lista = selecionados();
+      const total = lista.length;
+      const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+      if (paginaLivros > totalPaginas) paginaLivros = totalPaginas;
+      const inicio = (paginaLivros - 1) * POR_PAGINA;
+      const fatia = lista.slice(inicio, inicio + POR_PAGINA);
+
+      tbody.innerHTML = fatia.length
+        ? fatia.map(linha).join("")
+        : `<tr><td colspan="6" class="empty" style="padding:18px">Nenhuma obra com esse filtro.</td></tr>`;
+
+      const resumo = $("#acervoResumo");
+      if (resumo) {
+        resumo.textContent = total
+          ? `Mostrando ${inicio + 1}–${inicio + fatia.length} de ${total} obra(s)`
+          : "Nada encontrado";
+      }
+      if (paginas) {
+        paginas.innerHTML = totalPaginas > 1
+          ? `<button class="btn sm" data-pag="${paginaLivros - 1}"${paginaLivros === 1 ? " disabled" : ""}>← Anterior</button>
+             <span class="pag-info">página ${paginaLivros} de ${totalPaginas}</span>
+             <button class="btn sm" data-pag="${paginaLivros + 1}"${paginaLivros === totalPaginas ? " disabled" : ""}>Próxima →</button>`
+          : `<span class="pag-info">${total} ${total === 1 ? "obra" : "obras"}</span>`;
+        $all("[data-pag]", paginas).forEach((b) => b.addEventListener("click", () => {
+          paginaLivros = Number(b.dataset.pag);
+          renderTabela();
+          document.getElementById("sec-acervo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }));
+      }
+
       $all("[data-edit]", tbody).forEach(b => b.addEventListener("click", () => preencher(Number(b.dataset.edit))));
       $all("[data-del]", tbody).forEach(b => b.addEventListener("click", async () => {
         const l = livros.find(x => x.id === Number(b.dataset.del));
@@ -1621,6 +1740,31 @@ const App = (() => {
         } catch (e) { toast(e.message, "erro"); }
       }));
     }
+
+    // barra de filtros (busca com debounce, gênero e estado)
+    let buscaLivrosTimer = null;
+    $("#livBusca").addEventListener("input", () => {
+      clearTimeout(buscaLivrosTimer);
+      buscaLivrosTimer = setTimeout(() => {
+        filtroLivros.q = $("#livBusca").value;
+        paginaLivros = 1;
+        renderTabela();
+      }, 220);
+    });
+    $("#livGenero").addEventListener("change", () => {
+      filtroLivros.genero = $("#livGenero").value;
+      paginaLivros = 1;
+      renderTabela();
+    });
+    $("#livEstado").addEventListener("change", () => {
+      filtroLivros.estado = $("#livEstado").value;
+      paginaLivros = 1;
+      renderTabela();
+    });
+    $("#btnNovaObra").addEventListener("click", () => {
+      document.getElementById("sec-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#fTitulo").focus({ preventScroll: true });
+    });
 
     // ---------- capa: URL, envio do computador e remoção ----------
     const capaUrlVisivel = $("#fCapaUrlVisivel");
@@ -1709,7 +1853,7 @@ const App = (() => {
       mostrarCapa(l.capa_url || "", "Capa atual");
       setCatalogCoverPreview(l.capa_url || "");
       $("#btnCancelarEdit" ).style.display = "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("sec-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     $("#btnCancelarEdit").addEventListener("click", () => {
       editId = null;
@@ -1993,39 +2137,77 @@ const App = (() => {
   async function adminEmprestimosView(out) {
     out.innerHTML = `
       ${adminTabs("emprestimos")}
-      <div class="page-head"><div><h2>Empréstimos</h2><div class="sub" id="empSub">Carregando…</div></div></div>
-      <div class="card" style="border-color:var(--warn)">
-        <h3>📥 Solicitações para preparar</h3>
-        <div id="solList"></div>
+      <div class="page-head">
+        <div><h2>Empréstimos</h2><div class="sub" id="empSub">Carregando…</div></div>
       </div>
-      <div class="card" style="border-color:var(--ok)">
-        <h3>📗 Prontos aguardando retirada</h3>
-        <div id="prontoList"></div>
-      </div>
-      <div class="card">
-        <h3>Registrar devolução</h3>
-        <p class="hint" style="margin-bottom:16px">Identifique o empréstimo pelo <b>nome do aluno</b> e o <b>título do livro</b> — não precisa do RA.</p>
-        <div class="form-row">
-          <div class="field"><label for="bNome">Nome do aluno</label><input id="bNome" placeholder="Ana Souza" maxlength="100"></div>
-          <div class="field"><label for="bLivro">Livro</label><input id="bLivro" placeholder="O Cortiço" maxlength="200"></div>
-          <button class="btn" id="bLocalizar">Localizar</button>
+
+      <div class="dash-shell">
+        ${painelNav([
+          { id: "sec-fila", rotulo: "Fila de trabalho", contador: 0 },
+          { id: "sec-ativos", rotulo: "Com os leitores", contador: 0 },
+          { id: "sec-devolucao", rotulo: "Registrar devolução" },
+          { id: "sec-historico", rotulo: "Histórico" },
+        ])}
+        <div class="dash-main">
+          <section class="dash-sec" id="sec-fila">
+            <div class="dash-sec-head">
+              <h3>Fila de trabalho</h3>
+              <span class="hint">Separar o livro e entregar no balcão, nesta ordem</span>
+            </div>
+            <div class="card" style="border-color:var(--warn)">
+              <h3>📥 Solicitações para preparar</h3>
+              <div id="solList"></div>
+            </div>
+            <div class="card" style="border-color:var(--ok);margin-top:18px">
+              <h3>📗 Prontos aguardando retirada</h3>
+              <div id="prontoList"></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-ativos">
+            <div class="dash-sec-head">
+              <h3>Empréstimos ativos</h3>
+              <span class="hint">Quem está com livro, prazo e quantos por leitor</span>
+            </div>
+            <div class="card">
+              <div class="table-wrap"><table class="table">
+                <thead><tr><th>Aluno</th><th>Livro</th><th>Livros</th><th>Saída</th><th>Prevista</th><th>Status</th><th style="text-align:right">Ação</th></tr></thead>
+                <tbody id="ativosTbody"></tbody>
+              </table></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-devolucao">
+            <div class="dash-sec-head">
+              <h3>Registrar devolução</h3>
+              <span class="hint">Identifique pelo nome e pelo livro — não precisa do RA</span>
+            </div>
+            <div class="card">
+              <div class="form-row">
+                <div class="field"><label for="bNome">Nome do aluno</label><input id="bNome" placeholder="Ana Souza" maxlength="100"></div>
+                <div class="field"><label for="bLivro">Livro</label><input id="bLivro" placeholder="O Cortiço" maxlength="200"></div>
+                <button class="btn" id="bLocalizar">Localizar</button>
+              </div>
+              <div id="bResultado"></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-historico">
+            <div class="dash-sec-head">
+              <h3>Histórico</h3>
+              <span class="hint">Últimas devoluções registradas</span>
+            </div>
+            <div class="card">
+              <div class="table-wrap"><table class="table">
+                <thead><tr><th>Aluno</th><th>Livro</th><th>Saída</th><th>Devolvido</th><th>Status</th></tr></thead>
+                <tbody id="histTbody"></tbody>
+              </table></div>
+            </div>
+          </section>
         </div>
-        <div id="bResultado"></div>
-      </div>
-      <div class="card">
-        <h3>Empréstimos ativos</h3>
-        <div class="table-wrap"><table class="table">
-          <thead><tr><th>Aluno</th><th>Livro</th><th>Livros</th><th>Saída</th><th>Prevista</th><th>Status</th><th style="text-align:right">Ação</th></tr></thead>
-          <tbody id="ativosTbody"></tbody>
-        </table></div>
-      </div>
-      <div class="card">
-        <h3>Histórico (últimas devoluções)</h3>
-        <div class="table-wrap"><table class="table">
-          <thead><tr><th>Aluno</th><th>Livro</th><th>Saída</th><th>Devolvido</th><th>Status</th></tr></thead>
-          <tbody id="histTbody"></tbody>
-        </table></div>
       </div>`;
+
+    ligarPainelNav(out);
 
     function itemLista(x, acoes) {
       return `
@@ -2051,7 +2233,9 @@ const App = (() => {
       ]);
       const limite = cfg ? cfg.limite_livros_por_aluno : 3;
       const hist = todos.filter(x => x.status === "devolvido").slice(0, 10);
-      $("#empSub" ).textContent = `${sols.length} p/ preparar · ${prontos.length} prontos · ${ativos.length} ativo(s) · histórico completo`;
+      $("#empSub" ).textContent = `${sols.length} p/ preparar · ${prontos.length} prontos · ${ativos.length} ativo(s)`;
+      contadorNav("sec-fila", sols.length + prontos.length);
+      contadorNav("sec-ativos", ativos.length);
 
       $("#solList" ).innerHTML = sols.length ? sols.map(x => itemLista(x, {
         desc: `Pedido em <b>${fmtData(x.data_solicitacao)}</b> · expira em <b>${fmtData(x.expira_em)}</b> (${x.dias_restantes} dia(s))`,
@@ -2161,33 +2345,57 @@ const App = (() => {
   async function adminAlunosView(out) {
     out.innerHTML = `
       ${adminTabs("alunos")}
-      <div class="page-head"><div><h2>Alunos</h2><div class="sub">Dados espelhados da SED no primeiro login</div></div></div>
-      <div class="card">
-        <h3>Consultar aluno</h3>
-        <div class="form-row">
-          <div class="field"><label for="aRa">RA ou RG</label><input id="aRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
-          <button class="btn" id="aLocalizar">Localizar</button>
-        </div>
-        <div class="hint" style="margin-top:8px">O sufixo “sp” é adicionado automaticamente.</div>
-        <div id="aResultado"></div>
+      <div class="page-head">
+        <div><h2>Alunos & Admins</h2><div class="sub">Espelho da SED, criado no primeiro login de cada pessoa</div></div>
       </div>
-      <div class="card">
-        <h3>Admins</h3>
-        <p class="hint" style="margin-bottom:16px">Quem está nesta lista entra direto na área administrativa.</p>
-        <div class="form-row">
-          <div class="field"><label for="admRa">RA (aluno) ou RG (professor) do novo admin</label><input id="admRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
-          <button class="btn primary" id="admAdd">Adicionar admin</button>
+
+      <div class="dash-shell">
+        ${painelNav([
+          { id: "sec-consultar", rotulo: "Consultar pessoa" },
+          { id: "sec-admins", rotulo: "Admins", contador: 0 },
+        ])}
+        <div class="dash-main">
+          <section class="dash-sec" id="sec-consultar">
+            <div class="dash-sec-head">
+              <h3>Consultar aluno ou professor</h3>
+              <span class="hint">Histórico, atrasos e pendências de uma pessoa</span>
+            </div>
+            <div class="card">
+              <div class="form-row">
+                <div class="field"><label for="aRa">RA ou RG</label><input id="aRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
+                <button class="btn" id="aLocalizar">Localizar</button>
+              </div>
+              <div class="hint" style="margin-top:8px">O sufixo “sp” é adicionado automaticamente. A pessoa precisa ter entrado ao menos uma vez.</div>
+              <div id="aResultado"></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-admins">
+            <div class="dash-sec-head">
+              <h3>Admins</h3>
+              <span class="hint">Quem entra direto na área administrativa</span>
+            </div>
+            <div class="card">
+              <div class="form-row">
+                <div class="field"><label for="admRa">RA (aluno) ou RG (professor) do novo admin</label><input id="admRa" placeholder="123456789 ou rg123456789" maxlength="20"></div>
+                <button class="btn primary" id="admAdd">Adicionar admin</button>
+              </div>
+              <div class="table-wrap"><table class="table">
+                <thead><tr><th>RA/RG</th><th>Nome</th><th style="text-align:right">Ação</th></tr></thead>
+                <tbody id="admTbody"></tbody>
+              </table></div>
+            </div>
+          </section>
         </div>
-        <div class="table-wrap"><table class="table">
-          <thead><tr><th>RA</th><th>Nome</th><th style="text-align:right">Ação</th></tr></thead>
-          <tbody id="admTbody"></tbody>
-        </table></div>
       </div>`;
+
+    ligarPainelNav(out);
 
     const eu = usuario();
 
     async function carregarAdmins() {
       const admins = await API.get("/api/admin/admins");
+      contadorNav("sec-admins", admins.length);
       $("#admTbody").innerHTML = admins.map(a => `
         <tr><td>${esc(a.ra)}</td><td>${esc(a.nome)}</td>
         <td style="text-align:right">${a.ra === eu.ra

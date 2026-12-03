@@ -1252,6 +1252,12 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 }
 .dash-sec-head h3{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:-.02em}
 .dash-sec-head .hint{font-size:12px}
+/* barra de filtros do acervo (aba Livros) e paginação */
+.acervo-barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.acervo-barra .busca-bar{flex:1 1 260px;min-width:200px}
+.acervo-barra .select-classico{min-height:44px}
+.paginacao{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.paginacao .pag-info{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink-soft)}
 .dash-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .dash-duo .card{height:100%}
 /* linha da fila: capa, dados, selo e botões em duas faixas (cabe em meia largura) */
@@ -1388,6 +1394,10 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   .stat .l{font-size:9px;letter-spacing:.05em;overflow-wrap:anywhere}
   .dash-sec{margin-bottom:20px;scroll-margin-top:64px}
   .dash-sec-head h3{font-size:18px}
+  .acervo-barra{flex-direction:column;align-items:stretch}
+  /* na coluna o flex-basis de 260px viraria ALTURA: o campo de busca ficava gigante */
+  .acervo-barra .busca-bar{flex:0 0 auto;min-height:44px;width:100%}
+  .acervo-barra .select-classico{width:100%}
   .painel-atalho{width:100%;justify-content:center}
   .cat-acesso{width:100%}
   .header-user .pill-pessoa{max-width:none}
