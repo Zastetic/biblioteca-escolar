@@ -21,6 +21,7 @@
   --matrix-base:rgba(0,92,210,.16);
   --matrix-glow:rgba(0,120,235,.18);
   --matrix-highlight:rgba(0,110,220,.25);
+  --matrix-hover:rgba(0,70,190,.9);
   --matrix-blue:rgba(22,129,232,.38);
   --matrix-pink:rgba(202,71,145,.32);
   --matrix-flash:rgba(65,136,205,.28);
@@ -46,6 +47,7 @@
   --matrix-base:rgba(0,150,255,.4);
   --matrix-glow:rgba(0,150,255,.5);
   --matrix-highlight:rgba(100,200,255,.7);
+  --matrix-hover:#eaf7ff;
   --matrix-blue:rgba(100,200,255,1);
   --matrix-pink:rgba(255,105,180,1);
   --matrix-flash:#fff;
@@ -724,12 +726,19 @@ footer{
 .login-card-scene{
   position:relative;isolation:isolate;z-index:1;width:100%;max-width:510px;margin:0 auto;
 }
+/* A coluna do cartão e a coluna de apresentação são caixas transparentes que ocupam a altura
+   toda: sem isso elas engoliam o mouse e só as letras da esquerda reagiam ao hover. */
+.login-card-scene{pointer-events:none}
+.login-card-scene .login-card{pointer-events:auto}
+.login-showcase{pointer-events:none}
 /* A faixa cobre exatamente o miolo entre a borda do header e a linha do footer. */
 .login-matrix-band{
   position:absolute;z-index:0;top:0;bottom:0;left:50%;
   width:min(1010px,max(100vw,780px));transform:translateX(-50%);
   overflow:hidden;pointer-events:none;
-  clip-path:polygon(0 0,70% 0,100% 100%,32% 100%);
+  /* Sem clip-path: o recorte em diagonal é feito célula a célula pelo app.js, em degraus de
+     40 px, para nenhum ideograma aparecer cortado ao meio. */
+  -webkit-mask-image:none;mask-image:none;
 }
 .kana-matrix{
   position:absolute;inset:0;display:grid;
@@ -740,6 +749,23 @@ footer{
 .kana-matrix>span{
   text-align:center;text-shadow:0 0 5px var(--matrix-glow);user-select:none;
   transition:color .5s,text-shadow .5s;line-height:1;
+}
+/* fora da diagonal: a célula inteira desaparece (nada de letra pela metade) */
+.kana-matrix>span.fora{visibility:hidden;animation:none!important;text-shadow:none}
+/* primeira célula de dentro do degrau: some suave em vez de bloco duro */
+.kana-matrix>span.borda{opacity:.45}
+/* Efeito de passagem do mouse em cada ideograma (só no PC com mouse: no toque não existe hover
+   e o :hover ficaria grudado). A faixa segue sem capturar clique; só a letra ganha o evento. */
+@media (hover:hover) and (pointer:fine){
+  .kana-matrix>span{
+    pointer-events:auto;transform-origin:center;
+    transition:color .16s ease,text-shadow .16s ease,transform .16s ease,opacity .16s ease;
+  }
+  .kana-matrix>span:hover{
+    color:var(--matrix-hover)!important;opacity:1!important;
+    text-shadow:0 0 10px var(--matrix-glow),0 0 18px var(--matrix-glow)!important;
+    transform:scale(1.3);
+  }
 }
 .kana-matrix>span:nth-child(19n + 2){animation:smooth-pulse 3.5s ease-in-out infinite .2s}
 .kana-matrix>span:nth-child(29n + 1){animation:smooth-pulse 4.1s ease-in-out infinite .7s}
@@ -866,7 +892,7 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 }
 @media(prefers-reduced-motion:reduce){
   .cover,.btn,.theme-toggle,.login-card{transition-duration:.01ms!important}
-  .kana-matrix>span{animation:none!important;color:var(--matrix-base);text-shadow:none}
+  .kana-matrix>span{animation:none!important;color:var(--matrix-base);text-shadow:none;transition-duration:.01ms!important}
 }
 #view.wrap:has(.login-wrap){display:flex;flex-direction:column;max-width:100%;padding:0;overflow-x:clip}
 :root[data-theme="dark"] .field input::placeholder,
@@ -1147,3 +1173,223 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 
 /* O atributo hidden precisa vencer regras de layout (pill de solicitações, previews). */
 [hidden]{display:none !important}
+
+/* ============================================================
+   Revisão de 02/12/2026 (pedidos do Okai)
+   1) login do PC sem rolagem, faixa superior e rodapé sempre visíveis
+   2) cabeçalho com nome + função; RA/RG e série no hover
+   3) painel do bibliotecário em seções, com atalhos laterais
+   4) botão visível de acesso ao painel no catálogo
+   5) convite de APK só no celular
+   6) conteúdo aproveitando melhor as laterais
+   ============================================================ */
+
+/* --- 6) largura: usa as bordas em telas grandes --- */
+.wrap{max-width:1440px}
+.grid-livros{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:36px 26px}
+
+/* --- 2) nome + função no cabeçalho (o documento fica no title) --- */
+.header-user .pill-pessoa{
+  display:inline-flex;align-items:center;gap:8px;max-width:min(44vw,360px);
+  cursor:help;letter-spacing:.02em;text-transform:none;
+}
+.header-user .pill-pessoa .pill-nome{
+  max-width:min(30vw,240px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink);font-weight:800;
+}
+.header-user .pill-pessoa .pill-funcao{
+  flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--stamp);
+}
+:root[data-theme="dark"] .header-user .pill-pessoa .pill-funcao{color:var(--acid)}
+
+/* --- 4) atalho do painel no catálogo --- */
+.cat-acesso{display:flex;justify-content:flex-end}
+.painel-atalho{
+  display:inline-flex;align-items:center;gap:10px;padding:12px 20px;
+  font-size:12.5px;letter-spacing:.05em;box-shadow:4px 4px 0 var(--accent-soft);
+}
+.painel-atalho-ico{font-size:15px;line-height:1}
+.painel-atalho-n{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--paper);color:var(--stamp);font-size:11.5px;font-weight:800;
+}
+.painel-atalho:hover .painel-atalho-n{background:var(--accent);color:#151a29}
+
+/* --- 3) painel do bibliotecário: seções + atalhos laterais --- */
+.dash-topo-acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dash-shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:clamp(20px,2.4vw,34px);align-items:start}
+/* min-width:0 impede que as tabelas com nowrap estiquem a coluna (vazava no celular) */
+.dash-main{min-width:0}
+.dash-nav{
+  position:sticky;top:18px;display:flex;flex-direction:column;gap:3px;
+  padding:14px 12px;border:2px solid var(--line);border-radius:4px;
+  background:var(--paper);box-shadow:4px 4px 0 var(--accent-soft);
+}
+.dash-nav-title{
+  margin:2px 8px 8px;font-size:10.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);
+}
+.dash-nav-link{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:38px;padding:6px 10px;border-radius:3px;text-decoration:none;
+  color:var(--ink);font-size:12.5px;font-weight:700;letter-spacing:.02em;
+  transition:background-color .15s ease,color .15s ease;
+}
+.dash-nav-link:hover{background:var(--accent-soft)}
+.dash-nav-link.is-on{background:var(--stamp);color:var(--paper)}
+:root[data-theme="dark"] .dash-nav-link.is-on{background:var(--acid);color:#151a29}
+.dash-nav-link b{
+  display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;
+  padding:0 5px;border-radius:999px;background:var(--accent);color:#151a29;font-size:11px;
+}
+.dash-sec{scroll-margin-top:18px;margin-bottom:28px}
+.dash-sec:last-child{margin-bottom:0}
+.dash-sec-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid var(--line);
+}
+.dash-sec-head h3{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:-.02em}
+.dash-sec-head .hint{font-size:12px}
+.dash-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.dash-duo .card{height:100%}
+/* linha da fila: capa, dados, selo e botões em duas faixas (cabe em meia largura) */
+.fila-item{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;
+  padding:14px 0;border-bottom:1px solid var(--rule);align-items:start;
+}
+.fila-item:last-of-type{border-bottom:0}
+.fila-capa{grid-row:1 / span 2}
+.fila-info .t{font-family:var(--serif);font-size:15px;font-weight:600;line-height:1.25}
+.fila-info .a{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+.fila-info .d{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.45}
+.fila-status{justify-self:end}
+.fila-acoes{grid-column:2 / 4;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+
+/* --- 1) login do PC: uma tela só, sem rolagem --- */
+/* O limite de altura é 400 px de propósito: janela pequena e zoom alto (125/150%) encolhem
+   a viewport em CSS px, e a tela precisa continuar sem rolagem nesses casos. Abaixo de 400 px
+   (praticamente impossível num PC) a página volta a rolar. */
+@media (min-width:761px) and (min-height:400px){
+  html{scroll-behavior:smooth}
+  body.tela-login{height:100vh;overflow:hidden}
+  body.tela-login #viewOut{min-height:0;overflow:hidden}
+  body.tela-login .login-wrap{
+    min-height:0;height:100%;
+    padding-top:clamp(8px,1.6vh,34px);padding-bottom:clamp(8px,1.6vh,30px);
+  }
+  body.tela-login .login-card-scene{
+    height:100%;max-height:100%;display:flex;flex-direction:column;
+    justify-content:center;align-items:stretch;min-height:0;
+  }
+  /* Rede de segurança: o cartão nunca passa da área entre a faixa e o rodapé. O limite é em
+     vh (e não em %) porque a altura da grade é automática — % não segura o cartão e ele
+     vazava por cima do rodapé. Se faltar espaço, a rolagem acontece DENTRO do cartão. */
+  body.tela-login .login-card{overflow:auto;max-height:calc(100vh - 200px)}
+  body.tela-login .login-showcase h2{font-size:clamp(32px,3.5vw,56px)}
+  /* 5) no PC não se oferece APK: quem instala app é o celular */
+  body.tela-login .login-app{display:none}
+  .header-user .app-link{display:none}
+}
+/* alturas curtas de notebook: compacta para caber inteiro */
+@media (min-width:761px) and (max-height:860px){
+  body.tela-login .login-card{padding:20px clamp(20px,2.2vw,28px)}
+  body.tela-login .login-card h2{font-size:26px;margin-bottom:4px}
+  body.tela-login .login-card .intro{margin-bottom:14px;font-size:13px;line-height:1.45}
+  body.tela-login .login-tabs{margin-bottom:14px}
+  body.tela-login .login-card-top{margin-bottom:12px}
+  body.tela-login .field{margin-bottom:12px}
+  body.tela-login .field input{min-height:42px}
+  body.tela-login .login-card .btn.primary{min-height:44px}
+  body.tela-login .login-foot{margin-top:12px;padding-top:10px}
+  body.tela-login .login-privacy{margin-top:10px;padding-top:8px;font-size:11px;line-height:1.4}
+  body.tela-login .login-qr-card{width:min(180px,100%)}
+}
+/* altura média baixa (janela não maximizada, zoom 125%): cabeçalho, rodapé e cartão em modo
+   enxuto, e o texto de apresentação da esquerda fica sem a frase de apoio */
+@media (min-width:761px) and (max-height:1050px){
+  body.tela-login .login-card{max-height:calc(100vh - 150px)}
+  .ribbon{padding:6px 12px;font-size:10.5px}
+  header{padding:10px clamp(16px,3vw,28px) 8px}
+  .stamp{width:42px;height:42px;border-radius:10px 10px 10px 3px}
+  .stamp::before{font-size:21px}
+  .brand h1{font-size:20px}
+  .brand .sub{font-size:10px;margin-top:2px}
+  footer{padding:8px clamp(16px,3vw,28px);font-size:10.5px}
+  body.tela-login .login-card{padding:16px clamp(18px,2vw,24px)}
+  body.tela-login .login-card h2{font-size:23px}
+  body.tela-login .login-card .intro{font-size:12.5px;line-height:1.4;margin-bottom:12px}
+  body.tela-login .login-showcase h2{font-size:clamp(26px,2.8vw,40px)}
+  body.tela-login .login-tabs{margin-bottom:12px}
+  body.tela-login .login-tab{min-height:36px;font-size:10.5px}
+  body.tela-login .field label{font-size:10.5px}
+  body.tela-login .field input{min-height:38px;font-size:15px}
+  body.tela-login .field .hint{font-size:10.5px;line-height:1.3}
+  body.tela-login .login-card .btn.primary{min-height:40px;font-size:11.5px}
+}
+/* notebook baixo: só compacta — nada de esconder informação por causa da altura */
+@media (min-width:761px) and (max-height:800px){
+  body.tela-login .login-card h2{font-size:21px}
+  body.tela-login .field{margin-bottom:9px}
+}
+/* janela pequena de verdade: o cartão passa a ocupar a tela toda (sem a coluna de
+   apresentação) para caber sem cortar nada */
+@media (min-width:761px) and (max-height:640px){
+  body.tela-login .login-wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  body.tela-login .login-showcase{display:none}
+  body.tela-login .login-card-scene{max-width:430px}
+  body.tela-login .login-card{padding:14px clamp(16px,1.8vw,22px)}
+  body.tela-login .login-card-top{margin-bottom:8px;font-size:10.5px}
+  body.tela-login .login-card h2{font-size:20px}
+  body.tela-login .login-tabs{margin-bottom:10px}
+  body.tela-login .field{margin-bottom:9px}
+  body.tela-login .field input{min-height:36px}
+  body.tela-login .login-foot{margin-top:8px;padding-top:6px}
+}
+/* Densidade do cartão: o app.js só acrescenta estas classes quando o conteúdo NÃO cabe na
+   altura disponível (ex.: zoom alto). Em 100% nada é escondido. */
+.login-card.dens-1{padding:16px clamp(18px,2vw,24px)}
+.login-card.dens-1 h2{font-size:22px;margin-bottom:4px}
+.login-card.dens-1 .intro{font-size:12.5px;line-height:1.4;margin-bottom:10px}
+.login-card.dens-1 .login-tabs{margin-bottom:10px}
+.login-card.dens-1 .field{margin-bottom:9px}
+.login-card.dens-1 .field input{min-height:36px}
+.login-card.dens-1 .login-foot{margin-top:8px;padding-top:6px}
+.login-card.dens-1 .login-privacy{margin-top:8px;padding-top:6px;font-size:10.5px}
+.login-card.dens-2 .login-foot,
+.login-card.dens-2 .login-privacy{display:none}
+.login-card.dens-3 .login-card .intro,
+.login-card.dens-3 .intro,
+.login-card.dens-3 .field .hint,
+.login-card.dens-3 .login-card-top{display:none}
+.login-card.dens-3 .login-tabs{margin-bottom:8px}
+.login-card.dens-3 .login-tab{min-height:32px}
+.login-card.dens-3 h2{font-size:18px;margin-bottom:4px}
+.login-card.dens-3 .field{margin-bottom:7px}
+.login-card.dens-3 .field input{min-height:34px}
+.login-card.dens-3 .login-card .btn.primary,
+.login-card.dens-3 .btn.primary{min-height:36px}
+
+/* --- 3) painel no celular: atalhos viram faixa horizontal --- */
+@media (max-width:760px){
+  .dash-shell{grid-template-columns:minmax(0,1fr);gap:14px}
+  .dash-nav{
+    position:sticky;top:0;z-index:6;flex-direction:row;overflow-x:auto;gap:6px;
+    padding:8px;box-shadow:none;
+  }
+  .dash-nav-title{display:none}
+  .dash-nav-link{white-space:nowrap;min-height:34px;font-size:11.5px;padding:4px 10px}
+  .dash-duo{grid-template-columns:1fr}
+  /* números do painel: 2 por linha sem estourar o rótulo */
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+  .stat{padding:14px 12px}
+  .stat .n{font-size:28px}
+  .stat .l{font-size:9px;letter-spacing:.05em;overflow-wrap:anywhere}
+  .dash-sec{margin-bottom:20px;scroll-margin-top:64px}
+  .dash-sec-head h3{font-size:18px}
+  .painel-atalho{width:100%;justify-content:center}
+  .cat-acesso{width:100%}
+  .header-user .pill-pessoa{max-width:none}
+  .header-user .pill-pessoa .pill-nome{max-width:46vw}
+}

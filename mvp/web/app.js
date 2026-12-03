@@ -3,6 +3,8 @@ const App = (() => {
   const GENEROS = ["Romance", "Mistério", "Fantasia", "Clássico", "Aventura", "Ficção", "Drama", "Juvenil"];
   let loginMatrixObserver = null;
   let loginMatrixResizeHandler = null;
+  let dashObserver = null; // observa as seções do painel do bibliotecário
+  let loginDensHandler = null; // recalcula a densidade do cartão de login no resize
 
   function releaseLoginMatrixObserver() {
     if (loginMatrixObserver) {
@@ -12,6 +14,10 @@ const App = (() => {
     if (loginMatrixResizeHandler) {
       window.removeEventListener("resize", loginMatrixResizeHandler);
       loginMatrixResizeHandler = null;
+    }
+    if (loginDensHandler) {
+      window.removeEventListener("resize", loginDensHandler);
+      loginDensHandler = null;
     }
   }
 
@@ -192,10 +198,15 @@ const App = (() => {
       ribbon.textContent = u.is_admin
         ? "Área administrativa · Acesso restrito a bibliotecários"
         : "Secretaria de Educação · Acervo aberto · Devolução em até 14 dias";
+      // Quem é a pessoa: NOME + função no cabeçalho; RA/RG e série só no tooltip (hover),
+      // porque o registro é o dado que o leitor menos precisa ver o tempo todo.
+      const docTitulo = [professor ? `RG ${rgCurto(u.ra)}` : `RA ${u.ra}`, u.turma || (professor ? "Professor" : "")]
+        .filter(Boolean).join(" · ");
       right.innerHTML = `
         <div class="header-user">
-          <span class="pill">${professor ? "RG" : "RA"} <b>${esc(professor ? rgCurto(u.ra) : u.ra)}</b> · ${papel}</span>
-          ${professor ? pessoaBadge("", "professor", "serie-tag-lg") : (u.turma ? serieBadge(u.turma, "serie-tag-lg") : "")}
+          <span class="pill pill-pessoa" id="pillPessoa" title="${esc(docTitulo)}" aria-label="${esc(`${u.nome} · ${papel} · ${docTitulo}`)}">
+            <span class="pill-nome">${esc(u.nome)}</span><span class="pill-funcao">${papel}</span>
+          </span>
           ${u.is_admin ? `<span class="pill solic" id="pillSolic" hidden title="Ver solicitações" style="cursor:pointer"></span>` : ""}
           <a class="app-link" href="/download/jacoteca.apk" download title="Baixar o aplicativo Android (APK)">Baixar app</a>
           <button class="sair" id="btnSair">Sair</button>
@@ -292,6 +303,10 @@ const App = (() => {
   async function router() {
     const raw = caminhoAtual();
     if (raw !== "/login") releaseLoginMatrixObserver();
+    // troca de tela: o observador das seções do painel aponta para nós que vão morrer
+    if (dashObserver) { dashObserver.disconnect(); dashObserver = null; }
+    // O login no PC não rola: ribbon e rodapé ficam sempre visíveis (CSS usa esta classe).
+    document.body.classList.toggle("tela-login", raw === "/login");
     // rotas com parâmetro: /livro/7
     let view = rotas[raw];
     let param = null;
@@ -304,7 +319,7 @@ const App = (() => {
       // caminho desconhecido (ou /admin sem aba): vai para a tela inicial do perfil
       const u = usuario();
       const destino = atalhosRota[raw]
-        || (!logado() ? "/login" : (u && u.is_admin ? "/admin/dashboard" : "/catalogo"));
+        || (!logado() ? "/login" : "/catalogo");
       navegar(destino, true);   // replace: rota inválida não entra no histórico
       return;
     }
@@ -319,7 +334,9 @@ const App = (() => {
       return;
     }
     if (u && u.is_admin && raw === "/login") {
-      navegar("/admin/dashboard", true);
+      // Admin entra direto no catálogo (decisão do Okai, 02/12/2026): o painel é uma aba
+      // à parte, alcançada pelo botão "Painel" — a primeira tela é o acervo, como o aluno vê.
+      navegar("/catalogo", true);
       return;
     }
 
@@ -417,7 +434,14 @@ const App = (() => {
         }
         const sceneRect = scene.getBoundingClientRect();
         const wrapRect = loginWrap.getBoundingClientRect();
-        band.style.left = `${sceneRect.left + sceneRect.width / 2 - wrapRect.left + 15}px`;
+        // Centraliza no cartão (+15), mas NUNCA deixa a faixa sair da janela: em zoom alto ou
+        // navegador estreito o que passava da borda era escondido e sobrava um degrau vazio.
+        const bandaW = band.offsetWidth || 1010;
+        const meia = bandaW / 2;
+        // O CSS centraliza com left:50% + translateX(-50%): o valor aqui é o CENTRO da faixa.
+        let centroPagina = sceneRect.left + sceneRect.width / 2 + 15;
+        centroPagina = Math.max(meia + 6, Math.min(centroPagina, window.innerWidth - meia - 6));
+        band.style.left = `${centroPagina - wrapRect.left}px`;
         const bandRect = band.getBoundingClientRect();
         const columns = Math.max(1, Math.ceil(bandRect.width / 40) + 1);
         const rows = Math.max(1, Math.ceil(bandRect.height / 40) + 1);
@@ -430,6 +454,47 @@ const App = (() => {
           fragment.appendChild(cell);
         }
         matrix.appendChild(fragment);
+        recortarEmEscadinha(columns);
+      };
+
+      // A faixa tem a borda em diagonal, mas nenhum ideograma pode ser cortado ao meio: em vez
+      // de recortar a caixa com clip-path (que fatiava letra), cada célula da grade decide se
+      // aparece. O limite vira uma ESCADINHA de 40 px — segue a diagonal e respeita a letra.
+      const recortarEmEscadinha = (colunas) => {
+        const largura = matrix.clientWidth;
+        const altura = matrix.clientHeight;
+        const cells = Array.from(matrix.children);
+        if (!largura || !altura || !cells.length) return;
+        // A diagonal é calculada a partir do CARTÃO, não em % da faixa: assim o desenho fica
+        // igual em qualquer largura/zoom (antes a % quebrava quando a faixa era recortada).
+        // topo: da borda da faixa até a borda direita do cartão · base: do cartão +80 até o fim.
+        const mr2 = matrix.getBoundingClientRect();
+        const cardRect = scene.getBoundingClientRect();
+        const cardEsq = cardRect.left - mr2.left;
+        const cardDir = Math.min(largura, cardRect.right - mr2.left);
+        const esquerdaEm = (t) => Math.min(cardEsq + 80, (cardEsq + 80) * t);
+        const direitaEm = (t) => Math.min(largura, cardDir + (largura - cardDir) * t);
+        // bordas da janela em coordenadas da matriz (segurança: a faixa já é presa dentro
+        // da tela acima, mas se a janela mudar no meio do resize nenhuma letra é fatiada)
+        const janelaEsq = -mr2.left;
+        const janelaDir = window.innerWidth - mr2.left;
+        const fora = cells.map((cell) => {
+          const cx = cell.offsetLeft + cell.offsetWidth / 2;
+          const cy = cell.offsetTop + cell.offsetHeight / 2;
+          const t = Math.min(1, Math.max(0, cy / altura));
+          const dentroDaFaixa = cx >= esquerdaEm(t) && cx <= direitaEm(t);
+          const dentroDaJanela = cell.offsetLeft >= janelaEsq
+            && cell.offsetLeft + cell.offsetWidth <= janelaDir;
+          return !(dentroDaFaixa && dentroDaJanela);
+        });
+        // a última coluna/linha visível antes do degrau fica mais apagada: a escadinha não
+        // termina num bloco duro, some suave — mas sempre com a letra inteira.
+        cells.forEach((cell, i) => {
+          cell.classList.toggle("fora", fora[i]);
+          const vizinhoFora = [i - 1, i + 1, i - colunas, i + colunas]
+            .some((j) => j >= 0 && j < cells.length && fora[j]);
+          cell.classList.toggle("borda", !fora[i] && vizinhoFora);
+        });
       };
       preencherMatriz();
       if ("ResizeObserver" in window) {
@@ -447,6 +512,7 @@ const App = (() => {
     function showErr(t) {
       msg.textContent = t;
       box.classList.add("show");
+      requestAnimationFrame(() => { const c = $(".login-card"); if (c && c.classList.contains("dens-1")) ajustarDensidade(); });
       const card = $(".login-card");
       if (card) {
         card.classList.remove("shake");
@@ -496,6 +562,7 @@ const App = (() => {
       if (paneQr) paneQr.hidden = !qr;
       if (qr) {
         montarQrLogin();
+        requestAnimationFrame(ajustarDensidade);
       } else {
         const ra = $("#loginRa");
         if (ra) ra.focus();
@@ -598,9 +665,26 @@ const App = (() => {
           "error-callback": () => { turnstileToken = ""; sincronizarBotao(); },
         });
       } catch (e) {
+        // Celular em rede ruim / navegador de app (Instagram, WhatsApp) falha ao baixar o
+        // script da Cloudflare. Antes isso travava o login com "recarregue a página"; agora
+        // existe um botão que tenta de novo sem perder o que já foi digitado.
         captchaFalhou = true;
         estadoBotao(true, "Verificação falhou");
-        showErr("Não foi possível carregar a verificação anti-robô. Recarregue a página.");
+        showErr("Não foi possível carregar a verificação anti-robô. Confira a conexão.");
+        const dicaErro = $("#cfHint");
+        if (dicaErro) {
+          dicaErro.hidden = false;
+          dicaErro.innerHTML = `<button type="button" class="btn sm" id="cfRetry">Tentar de novo</button>`;
+          const retry = $("#cfRetry");
+          if (retry) retry.addEventListener("click", () => {
+            box.classList.remove("show");
+            dicaErro.innerHTML = "Verificação anti-robô da Cloudflare · evita bloqueio por tentativas.";
+            dicaErro.hidden = true;
+            captchaFalhou = false;
+            turnstileToken = "";
+            prepararCaptcha();
+          });
+        }
       }
     }
     prepararCaptcha();
@@ -610,6 +694,26 @@ const App = (() => {
       if (el) el.addEventListener("input", atualizarBotao);
     });
     atualizarBotao();
+
+    // ---- densidade do cartão ----
+    // Em 100% de zoom NADA é escondido: o cartão só entra em modo enxuto quando o conteúdo
+    // realmente não cabe na altura disponível (zoom alto, janela baixa). Cada nível tira o
+    // que é secundário: 1 = espaçamento, 2 = rodapé do cartão + nota de privacidade,
+    // 3 = introdução, dicas e faixa "acesso do aluno".
+    const cartaoDens = $(".login-card");
+    function ajustarDensidade() {
+      if (!cartaoDens || !cartaoDens.isConnected) return;
+      ["dens-1", "dens-2", "dens-3"].forEach((c) => cartaoDens.classList.remove(c));
+      const estoura = () => cartaoDens.scrollHeight > cartaoDens.clientHeight + 1;
+      for (const nivel of ["dens-1", "dens-2", "dens-3"]) {
+        if (!estoura()) break;
+        cartaoDens.classList.add(nivel);
+      }
+    }
+    loginDensHandler = () => { clearTimeout(ajustarDensidade._t); ajustarDensidade._t = setTimeout(ajustarDensidade, 120); };
+    window.addEventListener("resize", loginDensHandler, { passive: true });
+    ajustarDensidade();
+    setTimeout(ajustarDensidade, 350); // depois das fontes/imagens assentarem
 
     // ---- RA (aluno) x RG (professor) no MESMO campo ----
     // A SED identifica o servidor pelo usuário `rg<RG>sp` (RG 12.345.678-9 → rg123456789sp);
@@ -674,7 +778,7 @@ const App = (() => {
         const r = await API.post("/api/auth/login", { ra, senha, cf_turnstile_token: turnstileToken });
         API.salvarSessao(r.token, r.usuario);
         renderHeader();
-        navegar(r.usuario.is_admin ? "/admin/dashboard" : "/catalogo", true);
+        navegar("/catalogo", true);
         toast(`Bem-vindo, ${r.usuario.nome.split(" ")[0]}!`, "ok");
       } catch (err) {
         showErr(err.message);
@@ -701,8 +805,12 @@ const App = (() => {
           <h2>Catálogo</h2>
           <div class="sub" id="catCount">Carregando…</div>
         </div>
-        <div class="right">
-          ${u && u.is_admin ? `<a href="/admin/dashboard" class="span-link">Ir para a administração →</a>` : ""}
+        <div class="right cat-acesso">
+          ${u && u.is_admin ? `<a href="/admin/dashboard" class="btn primary painel-atalho" id="btnPainelAdmin">
+            <span class="painel-atalho-ico" aria-hidden="true">▦</span>
+            <span>Painel da biblioteca</span>
+            <b class="painel-atalho-n" id="painelPend" hidden></b>
+          </a>` : ""}
         </div>
       </div>
       <div class="toolbar-cat">
@@ -876,6 +984,19 @@ const App = (() => {
       if (e.key === "Enter") { e.preventDefault(); carregar(); }
     });
     $("#fGenero").addEventListener("change", carregar);
+
+    // Atalho do painel: mostra quantas solicitações esperam preparo (o número aparece só
+    // quando há fila; é a mesma informação que o bibliotecário vê no topo do painel).
+    if (u && u.is_admin) {
+      API.get("/api/emprestimos?status=solicitado")
+        .then((lista) => {
+          const b = $("#painelPend");
+          if (!b || !lista || !lista.length) return;
+          b.textContent = String(lista.length);
+          b.hidden = false;
+        })
+        .catch(() => { /* badge é enfeite: falhou, fica escondido */ });
+    }
 
     await carregar();
   }
@@ -1115,15 +1236,15 @@ const App = (() => {
 
     function linhaSol(x, acoes) {
       return `
-        <div class="list-item" style="padding:12px 0">
-          <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
-          <div class="info">
+        <div class="fila-item">
+          <div class="fila-capa">${coverHtml(x, "sm")}</div>
+          <div class="fila-info">
             <div class="t">${esc(x.titulo)}</div>
             <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
             <div class="d">${acoes.desc}</div>
           </div>
-          ${badge(x.status)}
-          <div style="display:flex;gap:8px;flex-shrink:0">${acoes.botoes}</div>
+          <div class="fila-status">${badge(x.status)}</div>
+          <div class="fila-acoes">${acoes.botoes}</div>
         </div>`;
     }
 
@@ -1131,106 +1252,180 @@ const App = (() => {
     const botaoRetirar = (x) => `<button class="btn sm primary" data-retirar="${x.id}">Registrar retirada</button>`;
     const botaoCancelar = (x) => `<button class="btn sm danger" data-cancela="${x.id}">Cancelar</button>`;
 
+    const fila = d.solicitacoes.length + d.prontos.length;
+
     out.innerHTML = `
       ${adminTabs("dashboard")}
-      <div class="page-head">
-        <div><h2>Bom dia, bibliotecário</h2><div class="sub">Situação do acervo em ${new Date().toLocaleDateString("pt-BR")}</div></div>
-        <div class="right">
-          <a href="/catalogo" class="span-link">Ver como aluno →</a><br>
-          <button class="btn sm" id="btnCsv" style="margin-top:8px">Exportar CSV</button>
+      <div class="page-head dash-topo">
+        <div>
+          <h2>Painel da biblioteca</h2>
+          <div class="sub">${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })} · como o acervo está agora</div>
+        </div>
+        <div class="right dash-topo-acoes">
+          <a href="/catalogo" class="btn sm">Ver catálogo</a>
+          <button class="btn sm" id="btnCsv">Exportar CSV</button>
         </div>
       </div>
-      <div class="stat-grid">
-        <div class="stat warn" title="Solicitações aguardando você separar o livro"><div class="n">${s.solicitados}</div><div class="l">A preparar</div></div>
-        <div class="stat ok" title="Livros separados esperando o aluno buscar no recreio"><div class="n">${s.prontos}</div><div class="l">Pronto p/ retirada</div></div>
-        <div class="stat"><div class="n">${s.emprestados}</div><div class="l">Emprestados agora</div></div>
-        <div class="stat warn"><div class="n">${s.atrasados}</div><div class="l">${s.atrasados === 1 ? "Atrasado" : "Atrasados"}</div></div>
-        <div class="stat ok"><div class="n">${s.disponiveis}</div><div class="l">Exemplares disponíveis</div></div>
-        <div class="stat"><div class="n">${s.total_obras}</div><div class="l">Obras no acervo</div></div>
-      </div>
-      <div class="card" style="border-color:var(--warn)">
-        <h3>⚠ Solicitações para preparar (${d.solicitacoes.length})</h3>
-        <p class="hint" style="margin-bottom:10px">Separe o livro e marque como pronto — o aluno vem buscar no recreio. Solicitações não preparadas em <b>${cfg.prazo_preparacao_dias} dias</b> expiram sozinhas.</p>
-        ${d.solicitacoes.length ? d.solicitacoes.map(x => linhaSol(x, {
-          desc: `Pedido em <b>${fmtData(x.data_solicitacao)}</b> · expira em <b>${fmtData(x.expira_em)}</b> (${x.dias_restantes} dia(s))`,
-          botoes: botaoPreparar(x) + botaoCancelar(x),
-        })).join("")
-        : `<div class="empty" style="padding:18px">Nenhuma solicitação pendente. Tudo em dia!</div>`}
-      </div>
-      <div class="card" style="border-color:var(--ok)">
-        <h3>Prontos aguardando retirada (${d.prontos.length})</h3>
-        <p class="hint" style="margin-bottom:10px">Aluno pega no balcão durante o recreio. Registre a retirada ao entregar — o prazo de devolução começa a contar.</p>
-        ${d.prontos.length ? d.prontos.map(x => linhaSol(x, {
-          desc: `Separado em <b>${fmtData(x.data_preparado)}</b> para <b>${esc(x.aluno_nome)}</b>${x.aluno_turma ? ` · ${esc(x.aluno_turma)}` : ""}`,
-          botoes: botaoRetirar(x) + botaoCancelar(x),
-        })).join("")
-        : `<div class="empty" style="padding:18px">Nenhum livro separado aguardando retirada.</div>`}
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:24px;align-items:start;margin-bottom:24px" class="dash-cols">
-        <div class="card">
-          <h3>⚠ Em atraso (${d.atrasados.length})</h3>
-          ${d.atrasados.length ? d.atrasados.map(x => `
-            <div class="list-item" style="padding:12px 0">
-              <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
-              <div class="info">
-                <div class="t">${esc(x.titulo)}</div>
-                <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
-                <div class="d"><b>${x.dias_atraso} dia(s)</b> de atraso</div>
+
+      <div class="dash-shell">
+        <aside class="dash-nav" aria-label="Atalhos deste painel">
+          <p class="dash-nav-title">Neste painel</p>
+          <a href="#sec-visao" class="dash-nav-link is-on" data-alvo="sec-visao">Visão geral</a>
+          <a href="#sec-fila" class="dash-nav-link" data-alvo="sec-fila">Fila de trabalho${fila ? `<b>${fila}</b>` : ""}</a>
+          <a href="#sec-atrasos" class="dash-nav-link" data-alvo="sec-atrasos">Em atraso${d.atrasados.length ? `<b>${d.atrasados.length}</b>` : ""}</a>
+          <a href="#sec-ranking" class="dash-nav-link" data-alvo="sec-ranking">Mais alugados</a>
+          <a href="#sec-recentes" class="dash-nav-link" data-alvo="sec-recentes">Empréstimos recentes</a>
+          <a href="#sec-config" class="dash-nav-link" data-alvo="sec-config">Configurações</a>
+        </aside>
+
+        <div class="dash-main">
+          <section class="dash-sec" id="sec-visao">
+            <div class="dash-sec-head">
+              <h3>Visão geral</h3>
+              <span class="hint">Números do acervo e da circulação</span>
+            </div>
+            <div class="stat-grid">
+              <div class="stat warn" title="Solicitações aguardando você separar o livro"><div class="n">${s.solicitados}</div><div class="l">A preparar</div></div>
+              <div class="stat ok" title="Livros separados esperando o aluno buscar no recreio"><div class="n">${s.prontos}</div><div class="l">Pronto p/ retirada</div></div>
+              <div class="stat"><div class="n">${s.emprestados}</div><div class="l">Emprestados agora</div></div>
+              <div class="stat warn"><div class="n">${s.atrasados}</div><div class="l">${s.atrasados === 1 ? "Atrasado" : "Atrasados"}</div></div>
+              <div class="stat ok"><div class="n">${s.disponiveis}</div><div class="l">Exemplares disponíveis</div></div>
+              <div class="stat"><div class="n">${s.total_obras}</div><div class="l">Obras no acervo</div></div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-fila">
+            <div class="dash-sec-head">
+              <h3>Fila de trabalho</h3>
+              <span class="hint">O que depende de você no balcão, em ordem</span>
+            </div>
+            <div class="dash-duo">
+              <div class="card card-fila" style="border-color:var(--warn)">
+                <h3>⚠ Solicitações para preparar (${d.solicitacoes.length})</h3>
+                <p class="hint" style="margin-bottom:10px">Separe o livro e marque como pronto — o aluno vem buscar no recreio. Solicitações não preparadas em <b>${cfg.prazo_preparacao_dias} dias</b> expiram sozinhas.</p>
+                ${d.solicitacoes.length ? d.solicitacoes.map(x => linhaSol(x, {
+                  desc: `Pedido em <b>${fmtData(x.data_solicitacao)}</b> · expira em <b>${fmtData(x.expira_em)}</b> (${x.dias_restantes} dia(s))`,
+                  botoes: botaoPreparar(x) + botaoCancelar(x),
+                })).join("")
+                : `<div class="empty" style="padding:18px">Nenhuma solicitação pendente. Tudo em dia!</div>`}
               </div>
-              ${badge("atrasado")}
-            </div>`).join("")
-          : `<div class="empty" style="padding:20px">Nenhum atraso. Tudo em dia!</div>`}
-          <a href="/admin/emprestimos" class="btn sm" style="margin-top:8px">Ver todos</a>
+              <div class="card card-fila" style="border-color:var(--ok)">
+                <h3>Prontos aguardando retirada (${d.prontos.length})</h3>
+                <p class="hint" style="margin-bottom:10px">Aluno pega no balcão durante o recreio. Registre a retirada ao entregar — o prazo de devolução começa a contar.</p>
+                ${d.prontos.length ? d.prontos.map(x => linhaSol(x, {
+                  desc: `Separado em <b>${fmtData(x.data_preparado)}</b> para <b>${esc(x.aluno_nome)}</b>${x.aluno_turma ? ` · ${esc(x.aluno_turma)}` : ""}`,
+                  botoes: botaoRetirar(x) + botaoCancelar(x),
+                })).join("")
+                : `<div class="empty" style="padding:18px">Nenhum livro separado aguardando retirada.</div>`}
+              </div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-atrasos">
+            <div class="dash-sec-head">
+              <h3>Em atraso</h3>
+              <span class="hint">Quem passou da data prevista de devolução</span>
+            </div>
+            <div class="card">
+              ${d.atrasados.length ? d.atrasados.map(x => `
+                <div class="list-item" style="padding:12px 0">
+                  <div style="pointer-events:none;cursor:default;flex-shrink:0">${coverHtml(x, "sm")}</div>
+                  <div class="info">
+                    <div class="t">${esc(x.titulo)}</div>
+                    <div class="a">${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</div>
+                    <div class="d"><b>${x.dias_atraso} dia(s)</b> de atraso</div>
+                  </div>
+                  ${badge("atrasado")}
+                </div>`).join("")
+              : `<div class="empty" style="padding:20px">Nenhum atraso. Tudo em dia!</div>`}
+              <a href="/admin/emprestimos" class="btn sm" style="margin-top:8px">Ver todos os empréstimos</a>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-ranking">
+            <div class="dash-sec-head">
+              <h3>Mais alugados do mês</h3>
+              <span class="hint">O que a escola está lendo agora</span>
+            </div>
+            <div class="card">
+              ${d.ranking.length ? d.ranking.map((r, i) => `
+                <div class="rank-item"><span><b class="n">${i + 1}.</b> ${esc(r.titulo)} — ${esc(r.autor)}</span><b>${r.n}</b></div>`).join("")
+              : `<div class="empty" style="padding:20px">Sem empréstimos ainda.</div>`}
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-recentes">
+            <div class="dash-sec-head">
+              <h3>Empréstimos recentes</h3>
+              <span class="hint">Últimos movimentos registrados</span>
+            </div>
+            <div class="card">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Aluno</th><th>Livro</th><th>Pedido</th><th>Saída</th><th>Prevista</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${d.recentes.map(x => `
+                      <tr><td>${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
+                      <td>${fmtData(x.data_solicitacao)}</td><td>${fmtData(x.data_emprestimo)}</td><td>${fmtData(x.data_prevista)}</td><td>${badge(x.status)}</td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="dash-sec" id="sec-config">
+            <div class="dash-sec-head">
+              <h3>Configurações da biblioteca</h3>
+              <span class="hint">Prazos e limites que valem para todos</span>
+            </div>
+            <div class="card">
+              <div class="config-grid">
+                <div class="field">
+                  <label for="cfgPrazo">Prazo de empréstimo (dias)</label>
+                  <input id="cfgPrazo" type="number" min="1" max="90" value="${cfg.prazo_emprestimo_dias}">
+                </div>
+                <div class="field">
+                  <label for="cfgLimite">Limite de livros por aluno</label>
+                  <input id="cfgLimite" type="number" min="1" max="50" value="${cfg.limite_livros_por_aluno}">
+                </div>
+                <div class="field">
+                  <label for="cfgPrep">Prazo p/ preparar solicitação (dias)</label>
+                  <input id="cfgPrep" type="number" min="1" max="30" value="${cfg.prazo_preparacao_dias}">
+                  <div class="hint">Solicitações não preparadas neste prazo expiram.</div>
+                </div>
+                <div class="field">
+                  <label for="cfgPend">Limite de solicitações por aluno</label>
+                  <input id="cfgPend" type="number" min="1" max="20" value="${cfg.limite_solicitacoes_pendentes}">
+                  <div class="hint">Quantas aguardando retirada cada aluno pode ter.</div>
+                </div>
+                <div class="field">
+                  <label for="cfgRenov">Renovações por empréstimo</label>
+                  <input id="cfgRenov" type="number" min="0" max="5" value="${cfg.max_renovacoes}">
+                  <div class="hint">Quantas vezes o aluno pode esticar o prazo (0 desliga).</div>
+                </div>
+              </div>
+              <button class="btn primary" id="btnCfg">Salvar configurações</button>
+            </div>
+          </section>
         </div>
-        <div class="card">
-          <h3>Mais alugados do mês</h3>
-          ${d.ranking.length ? d.ranking.map((r, i) => `
-            <div class="rank-item"><span><b class="n">${i + 1}.</b> ${esc(r.titulo)} — ${esc(r.autor)}</span><b>${r.n}</b></div>`).join("")
-          : `<div class="empty" style="padding:20px">Sem empréstimos ainda.</div>`}
-        </div>
-      </div>
-      <div class="card">
-        <h3>Empréstimos recentes</h3>
-        <div class="table-wrap">
-          <table class="table">
-            <thead><tr><th>Aluno</th><th>Livro</th><th>Pedido</th><th>Saída</th><th>Prevista</th><th>Status</th></tr></thead>
-            <tbody>
-              ${d.recentes.map(x => `
-                <tr><td>${pessoaBadge(x.aluno_turma, x.aluno_tipo)} ${esc(x.aluno_nome)}</td><td class="t-title">${esc(x.titulo)}</td>
-                <td>${fmtData(x.data_solicitacao)}</td><td>${fmtData(x.data_emprestimo)}</td><td>${fmtData(x.data_prevista)}</td><td>${badge(x.status)}</td></tr>`).join("")}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <h3>Configurações da biblioteca</h3>
-        <div class="config-grid">
-          <div class="field">
-            <label for="cfgPrazo">Prazo de empréstimo (dias)</label>
-            <input id="cfgPrazo" type="number" min="1" max="90" value="${cfg.prazo_emprestimo_dias}">
-          </div>
-          <div class="field">
-            <label for="cfgLimite">Limite de livros por aluno</label>
-            <input id="cfgLimite" type="number" min="1" max="50" value="${cfg.limite_livros_por_aluno}">
-          </div>
-          <div class="field">
-            <label for="cfgPrep">Prazo p/ preparar solicitação (dias)</label>
-            <input id="cfgPrep" type="number" min="1" max="30" value="${cfg.prazo_preparacao_dias}">
-            <div class="hint">Solicitações não preparadas neste prazo expiram.</div>
-          </div>
-          <div class="field">
-            <label for="cfgPend">Limite de solicitações por aluno</label>
-            <input id="cfgPend" type="number" min="1" max="20" value="${cfg.limite_solicitacoes_pendentes}">
-            <div class="hint">Quantas aguardando retirada cada aluno pode ter.</div>
-          </div>
-          <div class="field">
-            <label for="cfgRenov">Renovações por empréstimo</label>
-            <input id="cfgRenov" type="number" min="0" max="5" value="${cfg.max_renovacoes}">
-            <div class="hint">Quantas vezes o aluno pode esticar o prazo (0 desliga).</div>
-          </div>
-        </div>
-        <button class="btn primary" id="btnCfg">Salvar configurações</button>
       </div>`;
+
+    // ---- navegação interna do painel: rola até a seção e marca a que está na tela ----
+    const linksNav = $all(".dash-nav-link");
+    const marcarSecao = (id) => linksNav.forEach((a) => a.classList.toggle("is-on", a.dataset.alvo === id));
+    linksNav.forEach((a) => a.addEventListener("click", (ev) => {
+      const alvo = document.getElementById(a.dataset.alvo);
+      if (!alvo) return;
+      ev.preventDefault();
+      alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+      marcarSecao(a.dataset.alvo);
+    }));
+    if ("IntersectionObserver" in window) {
+      dashObserver = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => { if (e.isIntersecting) marcarSecao(e.target.id); });
+      }, { rootMargin: "-12% 0px -70% 0px" });
+      $all(".dash-sec").forEach((sec) => dashObserver.observe(sec));
+    }
 
     // contadores animados ao entrar no dashboard
     $all(".stat .n").forEach((el) => {
@@ -2083,7 +2278,7 @@ const App = (() => {
       history.replaceState(null, "", location.hash.slice(1));
     }
     if (caminhoAtual() === "/") {
-      navegar(logado() ? (usuario().is_admin ? "/admin/dashboard" : "/catalogo") : "/login", true);
+      navegar(logado() ? "/catalogo" : "/login", true);
       return;
     }
     router();
